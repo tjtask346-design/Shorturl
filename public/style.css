@@ -446,3 +446,30 @@ section{padding:80px 24px}
   position: relative;
   z-index: 1;
 }
+
+/* ============ LOGO_FILL_V5 ============ */
+/* Kill ALL previous brand-mark backgrounds/padding/glow */
+.brand-mark {
+  background: transparent !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+  position: relative !important;
+  box-shadow: 0 4px 12px -6px rgba(57,255,136,.35) !important;
+}
+/* Image fills entire box */
+.brand-mark img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  display: block !important;
+  border-radius: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* Light theme: keep glow subtle */
+[data-theme="light"] .brand-mark {
+  box-shadow: 0 4px 12px -6px rgba(0,0,0,.15) !important;
+}
