@@ -1,7 +1,8 @@
 {
-  "name": "glass-shortener",
+  "name": "aimlinx",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "dependencies": {
     "mongodb": "^6.3.0",
     "nanoid": "^5.0.0",

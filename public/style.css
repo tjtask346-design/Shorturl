@@ -403,3 +403,28 @@ section{padding:80px 24px}
   .page-main { margin: 24px auto; padding: 0 16px; }
   .page-content { padding: 28px 22px; }
 }
+
+/* ============ DEEP_GREEN_V3 ============ */
+/* Override light primary button with deep green */
+.btn-primary {
+  background: linear-gradient(145deg, #22e877 0%, #00b87a 100%) !important;
+  color: #0a1a10 !important;
+  box-shadow: 0 8px 20px -6px rgba(0, 184, 122, 0.55),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28),
+              inset 0 -2px 0 rgba(0, 0, 0, 0.15) !important;
+  font-weight: 700 !important;
+}
+.btn-primary:hover {
+  background: linear-gradient(145deg, #1ad96e 0%, #00a36c 100%) !important;
+  box-shadow: 0 12px 28px -6px rgba(0, 184, 122, 0.75),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28),
+              inset 0 -2px 0 rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-1px);
+}
+.btn-primary:active {
+  transform: translateY(1px) scale(0.99);
+}
+/* Auth submit button inherits */
+.auth-submit.btn-primary { background: linear-gradient(145deg, #22e877 0%, #00b87a 100%) !important; }
+/* Signup/Login nav buttons */
+.nav-signup.btn-primary { background: linear-gradient(145deg, #22e877 0%, #00b87a 100%) !important; }
