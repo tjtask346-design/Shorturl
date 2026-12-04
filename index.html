@@ -1,182 +1,604 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verification Code</title>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background-color: #f5f5f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-        }
-        
-        .container {
-            text-align: center;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            max-width: 90%;
-        }
-        
-        .image-container {
-            margin-bottom: 15px;
-        }
-        
-        .verification-image {
-            max-width: 100%;
-            height: auto;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-        
-        .view-counter {
-            font-size: 14px;
-            color: #666;
-            margin-top: 10px;
-        }
-        
-        .counter-number {
-            font-weight: bold;
-            color: #2c3e50;
-        }
-        
-        .loading {
-            display: none;
-            font-size: 12px;
-            color: #999;
-            margin-top: 5px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AimShort — Your Links, Shortened</title>
+  <meta name="description" content="Beautiful, fast URL shortener powered by GitHub Pages.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08080c;
+      --surface: rgba(255,255,255,0.035);
+      --surface-2: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.16);
+      --text: #f5f5f7;
+      --muted: #8b8b9a;
+      --accent: #818cf8;
+      --gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      --success: #22c55e;
+      --error: #f87171;
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    html, body { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(99,102,241,0.18), transparent),
+        radial-gradient(ellipse 60% 50% at 100% 110%, rgba(168,85,247,0.12), transparent);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding: 24px 20px 80px;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--gradient);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 24px rgba(99,102,241,0.4);
+      flex-shrink: 0;
+    }
+    .logo-icon svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 2.2; }
+    .logo-text {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #c7c7e0 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .github-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .github-link:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
+    .github-link svg { width: 16px; height: 16px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 24px 0 40px; animation: fadeUp 0.7s ease 0.05s both; }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 46px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px;
+    }
+    .hero h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 auto; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .card + .card { margin-top: 24px; }
+    .card-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 600; margin-bottom: 20px;
+    }
+    .card-title svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2.2; }
+
+    /* Form */
+    .form-grid {
+      display: grid; grid-template-columns: 1fr auto; gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.2s;
+      outline: none;
+    }
+    input::placeholder { color: #55556a; }
+    input:focus {
+      border-color: var(--accent);
+      background: rgba(0,0,0,0.4);
+      box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+    }
+    .input-group { position: relative; display: flex; align-items: center; }
+    .input-group .prefix {
+      position: absolute; left: 14px; color: var(--muted); font-size: 14px;
+      pointer-events: none; user-select: none;
+    }
+    .input-group input { padding-left: 78px; }
+
+    .btn {
+      padding: 13px 24px;
+      border: none; border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--gradient); color: white;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(99,102,241,0.5); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2.5; }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.09); }
+
+    .error {
+      margin-top: 12px; padding: 10px 14px;
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: var(--radius-sm);
+      color: var(--error); font-size: 14px;
+      display: none;
+    }
+    .error.show { display: block; animation: shake 0.4s ease; }
+
+    /* Result */
+    .result { display: none; margin-top: 24px; }
+    .result.show { display: block; animation: fadeUp 0.4s ease both; }
+    .result-url {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 20px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(168,85,247,0.12));
+      border: 1px solid rgba(129,140,248,0.3);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+    .result-url .url {
+      flex: 1; font-size: 17px; font-weight: 600;
+      color: #c7d2fe;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .result-url .url .alias { color: var(--accent); }
+    .icon-btn {
+      display: inline-grid; place-items: center;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.14); transform: scale(1.05); }
+    .icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .icon-btn.copied { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.4); color: var(--success); }
+
+    .code-block {
+      position: relative;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      overflow-x: auto;
+    }
+    .code-block pre {
+      font-family: 'SF Mono', Monaco, Consolas, monospace;
+      font-size: 13px; line-height: 1.7; color: #c7c7e0;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .code-block .code-copy {
+      position: absolute; top: 10px; right: 10px;
+    }
+    .hint {
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-top: 14px; padding: 12px 14px;
+      background: rgba(129,140,248,0.06);
+      border: 1px solid rgba(129,140,248,0.18);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; color: #b8b8d0;
+    }
+    .hint svg { width: 16px; height: 16px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; margin-top: 2px; }
+    .hint code { background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; color: #c7d2fe; }
+
+    /* Links list */
+    .links-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .link-card {
+      padding: 16px 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .link-card:hover {
+      border-color: rgba(129,140,248,0.4);
+      background: rgba(129,140,248,0.06);
+      transform: translateY(-2px);
+    }
+    .link-alias {
+      font-size: 15px; font-weight: 700; margin-bottom: 6px;
+      color: var(--accent);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .link-url {
+      font-size: 12.5px; color: var(--muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .link-copy-hint {
+      position: absolute; top: 12px; right: 12px;
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .link-card:hover .link-copy-hint { opacity: 1; }
+    .empty {
+      text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px;
+    }
+    .empty svg { width: 40px; height: 40px; stroke: var(--muted); fill: none; stroke-width: 1.5; margin-bottom: 12px; opacity: 0.5; }
+
+    /* Steps */
+    .steps { display: grid; gap: 14px; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gradient);
+      display: grid; place-items: center; flex-shrink: 0;
+      font-size: 13px; font-weight: 700; color: white;
+      margin-top: 2px;
+    }
+    .step-text { font-size: 14.5px; color: #c0c0d5; }
+    .step-text strong { color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      padding: 12px 20px; border-radius: 12px;
+      background: #1c1c26; border: 1px solid var(--border-strong);
+      font-size: 14px; font-weight: 500;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      opacity: 0; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none; z-index: 100;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast svg { width: 16px; height: 16px; stroke: var(--success); fill: none; stroke-width: 2.5; }
+
+    footer {
+      text-align: center; margin-top: 48px;
+      color: var(--muted); font-size: 13px;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 16px 14px 60px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 22px 18px; }
+      .github-link span { display: none; }
+      .hero { padding: 12px 0 28px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="image-container">
-            <img src="1764171021588.jpg" alt="Verification Code" class="verification-image" id="verificationImage">
-            <div class="view-counter">
-                Views: <span class="counter-number" id="viewCount">0</span>
-            </div>
-            <div class="loading" id="loading">
-                Updating view count...
-            </div>
+  <div class="container">
+
+    <header>
+      <a href="/" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </div>
+        <div class="logo-text">AimShort</div>
+      </a>
+      <a id="githubLink" href="#" class="github-link" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.86 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.79.62-3.38-1.38-3.38-1.38-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.89 0 1.36-.01 2.46-.01 2.8 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </header>
+
+    <section class="hero">
+      <h1>আপনার লিঙ্ক, <span>নিজের নিয়মে</span></h1>
+      <p>সহজ, দ্রুত ও সুন্দর URL shortener — সম্পূর্ণ ফ্রি, GitHub Pages-এ হোস্টেড।</p>
+    </section>
+
+    <!-- Create Card -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        নতুন শর্ট লিঙ্ক তৈরি করুন
+      </div>
+      <form id="shortenForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="urlInput">মূল লিঙ্ক (URL)</label>
+            <input type="url" id="urlInput" placeholder="https://example.com/very/long/link" required>
+          </div>
+          <div class="field">
+            <label for="aliasInput">কাস্টম Alias</label>
+            <div class="input-group">
+              <span class="prefix" id="domainPrefix">aimshort.cc.cd/</span>
+              <input type="text" id="aliasInput" placeholder="something" required>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" id="shortenBtn">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Generate Short Link
+          </button>
+        </div>
+        <div class="error" id="errorMsg"></div>
+      </form>
+
+      <div class="result" id="resultCard">
+        <div class="result-url">
+          <div class="url" id="shortUrlDisplay"></div>
+          <button class="icon-btn" id="copyUrlBtn" title="Copy short URL">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 8px;">
+          নিচের JSON-টি <code style="background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 5px; color: #c7d2fe;">links.json</code>-এ যোগ করুন:
+        </div>
+        <div class="code-block">
+          <button class="icon-btn code-copy" id="copyJsonBtn" title="Copy JSON">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <pre id="jsonSnippet"></pre>
+        </div>
+
+        <div class="hint">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>
+            <strong>পরের ধাপ:</strong> উপরের JSON কপি করে আপনার রিপোজিটরির <code>links.json</code>-এ পেস্ট করুন, commit করুন। ~১ মিনিট পর লিঙ্কটি কাজ করবে। <a id="editGithubLink" href="#" target="_blank" style="color: var(--accent);">GitHub-এ এডিট করুন →</a>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <script>
-        // Firebase configuration - replace with your keys
-        const firebaseConfig = {
-  apiKey: "AIzaSyBy5YU4rVzkaM4wPZAwfSdE1gK00vRbHvQ",
-  authDomain: "testscmweb1.firebaseapp.com",
-  databaseURL: "https://testscmweb1-default-rtdb.firebaseio.com",
-  projectId: "testscmweb1",
-  storageBucket: "testscmweb1.firebasestorage.app",
-  messagingSenderId: "921389692757",
-  appId: "1:921389692757:web:d60bcb7c9419ce1c5fe1dc"
-};
+    <!-- Existing Links -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        বিদ্যমান লিঙ্কসমূহ (<span id="linkCount">0</span>)
+      </div>
+      <div class="links-grid" id="linksList">
+        <div class="empty">
+          <svg viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7"/><path d="M4 13h16v7H4z"/><path d="M12 9v6M9 12h6"/></svg>
+          <div>এখনো কোনো লিঙ্ক নেই। উপরে প্রথমটি তৈরি করুন!</div>
+        </div>
+      </div>
+    </div>
 
-        // Initialize Firebase
-        try {
-            firebase.initializeApp(firebaseConfig);
-        } catch (error) {
-            console.error("Firebase initialization error:", error);
-        }
+    <!-- How it works -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        কীভাবে কাজ করে
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">উপরে <strong>URL</strong> ও <strong>Alias</strong> দিয়ে Generate করুন।</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">জেনারেট হওয়া JSON কপি করে আপনার রিপোজিটরির <strong>links.json</strong>-এ পেস্ট করুন এবং commit করুন।</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">GitHub Pages ~৩০-৬০ সেকেন্ডে আপডেট হবে। এখন <code style="background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 5px; color: #c7d2fe; font-size: 12.5px;">aimshort.cc.cd/your-alias</code> ভিজিট করলেই মূল লিঙ্কে রিডাইরেক্ট হবে।</div>
+        </div>
+      </div>
+    </div>
 
-        // Initialize Firestore
-        const db = firebase.firestore();
-        
-        // Function to get client IP address
-        async function getClientIP() {
-            try {
-                const response = await fetch('https://api.ipify.org?format=json');
-                const data = await response.json();
-                return data.ip;
-            } catch (error) {
-                console.error("Error getting IP:", error);
-                // Fallback: generate a random ID if IP cannot be fetched
-                return 'unknown-' + Math.random().toString(36).substring(2, 15);
-            }
-        }
-        
-        // Function to update view count based on IP
-        async function updateViewCount() {
-            const loadingElement = document.getElementById('loading');
-            const viewCountElement = document.getElementById('viewCount');
-            
-            try {
-                loadingElement.style.display = 'block';
-                
-                // Get client IP
-                const clientIP = await getClientIP();
-                
-                // Reference to the view count document
-                const viewCountRef = db.collection('viewCounts').doc('verificationCode');
-                const ipLogRef = db.collection('ipLogs').doc(clientIP);
-                
-                // Check if this IP has already viewed
-                const ipDoc = await ipLogRef.get();
-                
-                if (!ipDoc.exists) {
-                    // This IP hasn't viewed before, increment count
-                    const viewDoc = await viewCountRef.get();
-                    
-                    if (viewDoc.exists) {
-                        // Document exists, increment the count
-                        const currentCount = viewDoc.data().count || 0;
-                        const newCount = currentCount + 1;
-                        
-                        await viewCountRef.set({
-                            count: newCount,
-                            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                        
-                        viewCountElement.textContent = newCount;
-                    } else {
-                        // Document doesn't exist, create it with count 1
-                        await viewCountRef.set({
-                            count: 1,
-                            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                        
-                        viewCountElement.textContent = 1;
-                    }
-                    
-                    // Mark this IP as having viewed
-                    await ipLogRef.set({
-                        viewed: true,
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                } else {
-                    // This IP has already viewed, just show current count
-                    const viewDoc = await viewCountRef.get();
-                    if (viewDoc.exists) {
-                        viewCountElement.textContent = viewDoc.data().count || 0;
-                    }
-                }
-                
-                loadingElement.style.display = 'none';
-            } catch (error) {
-                console.error("Error updating view count:", error);
-                viewCountElement.textContent = "Error";
-                loadingElement.style.display = 'none';
-            }
-        }
-        
-        // Update view count when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            updateViewCount();
+    <footer>
+      Made with <span style="color: #f87171;">♥</span> for the open web · Powered by <a href="https://pages.github.com" target="_blank">GitHub Pages</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <script>
+    // ─── CONFIG ────────────────────────────────────────────────────
+    const CONFIG = {
+      domain: 'aimshort.cc.cd',           // ← আপনার ডোমেইন
+      githubRepo: 'YOUR_USERNAME/YOUR_REPO', // ← আপনার GitHub রিপো
+      branch: 'main',                     // ← ব্রাঞ্চ
+    };
+    // ───────────────────────────────────────────────────────────────
+
+    const $ = (id) => document.getElementById(id);
+
+    // Set domain prefix & GitHub links
+    $('domainPrefix').textContent = CONFIG.domain + '/';
+    $('githubLink').href = `https://github.com/${CONFIG.githubRepo}`;
+    $('editGithubLink').href = `https://github.com/${CONFIG.githubRepo}/edit/${CONFIG.branch}/links.json`;
+
+    // ─── Load & render existing links ─────────────────────────────
+    async function loadLinks() {
+      try {
+        const res = await fetch(`links.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error();
+        return await res.json();
+      } catch {
+        return {};
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[m]);
+    }
+
+    async function renderLinks() {
+      const links = await loadLinks();
+      const list = $('linksList');
+      const entries = Object.entries(links);
+
+      $('linkCount').textContent = entries.length;
+
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="empty">
+            <svg viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7"/><path d="M4 13h16v7H4z"/><path d="M12 9v6M9 12h6"/></svg>
+            <div>এখনো কোনো লিঙ্ক নেই। উপরে প্রথমটি তৈরি করুন!</div>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(([alias, entry]) => {
+        const url = typeof entry === 'string' ? entry : entry.url;
+        return `
+          <div class="link-card" data-alias="${escapeHtml(alias)}">
+            <span class="link-copy-hint">Click to copy</span>
+            <div class="link-alias">/${escapeHtml(alias)}</div>
+            <div class="link-url">${escapeHtml(url)}</div>
+          </div>`;
+      }).join('');
+
+      // Event delegation for copy
+      list.querySelectorAll('.link-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const alias = card.dataset.alias;
+          copyText(`https://${CONFIG.domain}/${alias}`, 'Short URL copied!');
         });
-    </script>
+      });
+    }
+
+    // ─── Validation ────────────────────────────────────────────────
+    const RESERVED = ['admin','api','index','404','cname','assets','links'];
+
+    function validateAlias(alias) {
+      if (!alias) return 'Alias খালি রাখা যাবে না।';
+      if (alias.length < 2) return 'Alias কমপক্ষে ২ অক্ষরের হতে হবে।';
+      if (alias.length > 30) return 'Alias সর্বোচ্চ ৩০ অক্ষরের হতে হবে।';
+      if (!/^[a-z0-9-_]+$/.test(alias)) return 'শুধু ছোট হাতের অক্ষর, সংখ্যা, - এবং _ ব্যবহার করুন।';
+      if (RESERVED.includes(alias.toLowerCase())) return `"${alias}" reserved — অন্য কিছু চেষ্টা করুন।`;
+      return null;
+    }
+
+    function validateUrl(url) {
+      try {
+        const u = new URL(url);
+        if (!['http:', 'https:'].includes(u.protocol)) return 'URL অবশ্যই http:// বা https:// দিয়ে শুরু হতে হবে।';
+        return null;
+      } catch {
+        return 'সঠিক URL দিন (যেমন: https://example.com)।';
+      }
+    }
+
+    // ─── Form handling ─────────────────────────────────────────────
+    $('shortenForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = $('urlInput').value.trim();
+      const alias = $('aliasInput').value.trim().toLowerCase();
+      const errEl = $('errorMsg');
+
+      const urlErr = validateUrl(url);
+      const aliasErr = validateAlias(alias);
+      const err = urlErr || aliasErr;
+
+      if (err) {
+        errEl.textContent = err;
+        errEl.classList.add('show');
+        return;
+      }
+
+      // Check for duplicate in existing links
+      const existing = await loadLinks();
+      if (existing[alias]) {
+        errEl.textContent = `"${alias}" ইতিমধ্যে ব্যবহৃত হয়েছে।`;
+        errEl.classList.add('show');
+        return;
+      }
+      errEl.classList.remove('show');
+
+      // Show result
+      const shortUrl = `https://${CONFIG.domain}/${alias}`;
+      const jsonSnippet = `  "${alias}": "${url}"`;
+
+      $('shortUrlDisplay').innerHTML = `https://${CONFIG.domain}/<span class="alias">${escapeHtml(alias)}</span>`;
+      $('jsonSnippet').textContent = jsonSnippet;
+      $('resultCard').classList.add('show');
+
+      // Wire copy buttons
+      $('copyUrlBtn').onclick = () => copyText(shortUrl, 'Short URL copied!');
+      $('copyJsonBtn').onclick = () => copyText(jsonSnippet, 'JSON copied!');
+
+      // Scroll into view
+      $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // ─── Clipboard ─────────────────────────────────────────────────
+    async function copyText(text, msg = 'Copied!') {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(msg);
+
+      // Flash copy buttons
+      document.querySelectorAll('.icon-btn').forEach(btn => {
+        if (btn === this) return;
+      });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = $('toast');
+      $('toastMsg').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ─── Init ──────────────────────────────────────────────────────
+    renderLinks();
+  </script>
 </body>
 </html>
