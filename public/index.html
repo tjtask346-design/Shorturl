@@ -1,57 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glass Shortener</title>
-  <link rel="stylesheet" href="/style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#10131D" />
+<title>Snip — Shorten Your Long URLs in Seconds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>" />
 </head>
 <body>
-  <div class="glass-container">
-    <h1>✨ Glass Shortener</h1>
-    <p class="subtitle">Paste your long URL below</p>
-    <div class="input-group">
-      <input type="url" id="longUrl" placeholder="https://example.com/very/long/link" autocomplete="off" />
-      <button id="shortenBtn">Shorten</button>
+<div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <span class="brand-name">Snip</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home" class="nav-link active">Home</a></li>
+      <li><a href="#features" class="nav-link">Features</a></li>
+      <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
+      <li><a href="#pricing" class="nav-link">Pricing</a></li>
+      <li><a href="#faq" class="nav-link">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-ghost nav-login">Login</button>
+      <button class="btn btn-primary nav-signup">Sign Up</button>
+      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
     </div>
-    <div id="result" class="result hidden">
-      <span id="shortUrl"></span>
-      <button id="copyBtn">Copy</button>
-    </div>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#home">Home</a><a href="#features">Features</a><a href="#dashboard">Dashboard</a>
+    <a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <div class="mobile-actions"><button class="btn btn-ghost">Login</button><button class="btn btn-primary">Sign Up</button></div>
   </div>
-  <script>
-    const shortenBtn = document.getElementById('shortenBtn');
-    const longUrlInput = document.getElementById('longUrl');
-    const resultDiv = document.getElementById('result');
-    const shortUrlSpan = document.getElementById('shortUrl');
-    const copyBtn = document.getElementById('copyBtn');
-    shortenBtn.addEventListener('click', async () => {
-      const url = longUrlInput.value.trim();
-      if (!url) return alert('Please enter a URL');
-      shortenBtn.disabled = true;
-      shortenBtn.textContent = '...';
-      try {
-        const res = await fetch('/api/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed');
-        shortUrlSpan.textContent = data.shortUrl;
-        resultDiv.classList.remove('hidden');
-      } catch (err) {
-        alert('Error: ' + err.message);
-      } finally {
-        shortenBtn.disabled = false;
-        shortenBtn.textContent = 'Shorten';
-      }
-    });
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(shortUrlSpan.textContent);
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
-    });
-  </script>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="badge"><span class="badge-dot"></span>Shorten • Share • Track</span>
+        <h1 class="hero-title">Shorten Your Long URLs <span class="hl">in Seconds</span></h1>
+        <p class="hero-desc">Transform unwieldy links into beautiful, trackable short URLs. Share anywhere, monitor every click, and grow with confidence.</p>
+        <div class="hero-ctas">
+          <a href="#shortener" class="btn btn-primary btn-lg">Shorten URL <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a href="#features" class="btn btn-ghost btn-lg">Learn More</a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-stats"><strong>10M+</strong><span>links shortened</span></div>
+          <div class="trust-stats"><strong>99.9%</strong><span>uptime</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="clay-illustration">
+          <div class="url-long clay-card"><span class="url-label">Long URL</span><span class="url-text">https://example.com/very/long/path?utm=…</span></div>
+          <div class="arrow-wrap"><svg viewBox="0 0 48 24" width="48" height="24" fill="none"><path d="M2 12h40" stroke="#39FF88" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M34 4l8 8-8 8" stroke="#39FF88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="url-short clay-card"><span class="url-label">Short URL</span><span class="url-text hl">snip.ly/abc123</span><span class="copy-mini"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></div>
+          <div class="chain-float"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#39FF88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shortener" id="shortener">
+    <div class="shortener-card clay-card">
+      <div class="shortener-head"><h2>Shorten your link</h2><p>Paste a URL and get a short, shareable link in seconds.</p></div>
+      <form class="shortener-form" id="shorten-form" novalidate>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input type="url" id="longUrl" placeholder="https://example.com/your/very/long/link" autocomplete="off" required aria-label="Long URL" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" id="shortenBtn"><span class="btn-label">Shorten</span><span class="btn-spinner" aria-hidden="true"></span></button>
+      </form>
+      <p class="form-hint" id="form-hint" role="status" aria-live="polite"></p>
+      <div class="result-card clay-card hidden" id="result" aria-live="polite">
+        <div class="result-info"><span class="result-label">Your short link</span><a class="result-url" id="shortUrl" href="#" target="_blank" rel="noopener">—</a></div>
+        <button class="btn btn-primary btn-copy" id="copyBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyLabel">Copy</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-head"><span class="eyebrow">Features</span><h2>Everything you need to <span class="hl">grow</span></h2><p>Built for creators, marketers, and teams who care about their links.</p></div>
+    <div class="feature-grid">
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>Lightning Fast</h3><p>Sub-second redirects powered by a global edge network. Every click, everywhere, instantly.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div><h3>Track Analytics</h3><p>See clicks, locations, devices, and referrers in real time with beautiful dashboards.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Secure &amp; Reliable</h3><p>Enterprise-grade security, encrypted in transit, and 99.9% uptime backed by monitoring.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h3>Unlimited Links</h3><p>Create as many short links as you want. No caps, no hidden limits, no surprises.</p></article>
+    </div>
+  </section>
+
+  <section class="dashboard" id="dashboard">
+    <div class="section-head"><span class="eyebrow">Dashboard</span><h2>Your links, <span class="hl">beautifully</span> analyzed</h2><p>A clean, focused view of what matters most.</p></div>
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Overview</div><div class="dash-filter"><button class="chip active" data-range="7d">7d</button><button class="chip" data-range="30d">30d</button><button class="chip" data-range="90d">90d</button></div></div>
+      <div class="dash-stats">
+        <div class="stat clay-card"><span class="stat-label">Total Clicks</span><strong class="stat-value">48,392</strong><span class="stat-delta up">+12.4%</span></div>
+        <div class="stat clay-card"><span class="stat-label">Unique Visitors</span><strong class="stat-value">21,845</strong><span class="stat-delta up">+8.1%</span></div>
+        <div class="stat clay-card"><span class="stat-label">Growth</span><strong class="stat-value">+18.6%</strong><span class="stat-delta up">vs last week</span></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-y"><span>40k</span><span>30k</span><span>20k</span><span>10k</span><span>0</span></div>
+        <div class="chart">
+          <div class="chart-bars"><span style="--h:52%"></span><span style="--h:68%"></span><span style="--h:44%"></span><span style="--h:80%"></span><span style="--h:62%"></span><span style="--h:90%"></span><span style="--h:74%"></span></div>
+          <div class="chart-x"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="promo">
+    <div class="promo-card clay-card">
+      <div class="promo-copy"><span class="eyebrow">Analytics</span><h2>Track. Analyze. <span class="hl">Grow.</span></h2><p>Get detailed insights about your links, including clicks, location and devices. Turn every click into a decision.</p><a href="#shortener" class="btn btn-primary btn-lg">Start Tracking</a></div>
+      <div class="promo-visual" aria-hidden="true">
+        <div class="mini-stat clay-card"><div class="mini-row"><span class="dot green"></span><span>Clicks today</span><strong>1,284</strong></div><div class="mini-bar"><span style="width:78%"></span></div></div>
+        <div class="mini-stat clay-card"><div class="mini-row"><span class="dot cyan"></span><span>Top country</span><strong>🇧🇩 BD</strong></div><div class="mini-bar"><span style="width:62%"></span></div></div>
+        <div class="mini-stat clay-card"><div class="mini-row"><span class="dot green"></span><span>Devices</span><strong>Mobile</strong></div><div class="mini-bar"><span style="width:88%"></span></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="brand-name">Snip</span></a>
+      <p>Shorten, share, and track your links with a premium URL experience.</p>
+      <div class="socials">
+        <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 5.9c-.7.3-1.5.6-2.3.7.8-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1A4 4 0 0 0 12 9v.9A11.4 11.4 0 0 1 3.1 5a4 4 0 0 0 1.2 5.4c-.6 0-1.2-.2-1.8-.5v.1a4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8.1 8.1 0 0 1 2 18.6 11.4 11.4 0 0 0 8.2 20c7.4 0 11.5-6.2 11.5-11.5v-.5c.8-.6 1.5-1.3 2-2.1z"/></svg></a>
+        <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.2 8h4.6v13.5H.2V8zm7.5 0h4.4v1.8h.1c.6-1.1 2-2.2 4.1-2.2 4.4 0 5.2 2.9 5.2 6.7v7.2H17v-6.4c0-1.5 0-3.5-2.1-3.5s-2.4 1.6-2.4 3.4v6.5H7.7V8z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="#dashboard">Dashboard</a><a href="#pricing">Pricing</a><a href="#shortener">Shortener</a></div>
+    <div class="footer-col"><h4>Resources</h4><a href="#">Documentation</a><a href="#">API Reference</a><a href="#">Status</a><a href="#">Changelog</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">Contact</a></div>
+  </div>
+  <div class="footer-bottom"><span>© <span id="year"></span> Snip. All rights reserved.</span><span>Built with care.</span></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" defer></script>
 </body>
 </html>
