@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/create", "destination": "/api/create" },
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/signup", "destination": "/signup.html" },
     { "source": "/:code", "destination": "/api/[code]" }
   ]
 }
