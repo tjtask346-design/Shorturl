@@ -428,3 +428,21 @@ section{padding:80px 24px}
 .auth-submit.btn-primary { background: linear-gradient(145deg, #22e877 0%, #00b87a 100%) !important; }
 /* Signup/Login nav buttons */
 .nav-signup.btn-primary { background: linear-gradient(145deg, #22e877 0%, #00b87a 100%) !important; }
+
+/* ============ LOGO_FIX_V4 ============ */
+/* Remove green gradient behind logo, make image fill the box */
+.brand-mark {
+  background: var(--card) !important;
+  padding: 4px !important;
+  overflow: hidden !important;
+  position: relative;
+}
+.brand-mark img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  border-radius: 8px !important;
+  position: relative;
+  z-index: 1;
+}
