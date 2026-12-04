@@ -1,23 +1,24 @@
-import { neon } from '@neondatabase/serverless';
 import { nanoid } from 'nanoid';
+import { getDb } from './_db.js';
 
-export const config = { runtime: 'edge' };
-
-export default async function handler(req) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
+    return res.status(405).json({ error: 'Method not allowed' });
   }
-  const { url } = await req.json();
+  const { url } = req.body || {};
   try { new URL(url); } catch {
-    return new Response(JSON.stringify({ error: 'Invalid URL' }), {
-      status: 400, headers: { 'Content-Type': 'application/json' },
-    });
+    return res.status(400).json({ error: 'Invalid URL' });
   }
-  const sql = neon(process.env.DATABASE_URL);
+
+  const db = await getDb();
   const code = nanoid(8);
-  await sql`INSERT INTO links (code, destination_url) VALUES (${code}, ${url})`;
-  const shortUrl = `${new URL(req.url).origin}/${code}`;
-  return new Response(JSON.stringify({ shortUrl }), {
-    status: 201, headers: { 'Content-Type': 'application/json' },
+  await db.collection('links').insertOne({
+    code,
+    url,
+    clicks: 0,
+    createdAt: new Date(),
   });
+
+  const origin = req.headers.origin || `https://${req.headers.host}`;
+  return res.status(201).json({ shortUrl: `${origin}/${code}` });
 }
