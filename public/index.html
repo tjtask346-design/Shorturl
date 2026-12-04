@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glass Shortener</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="glass-container">
+    <h1>✨ Glass Shortener</h1>
+    <p class="subtitle">Paste your long URL below</p>
+    <div class="input-group">
+      <input type="url" id="longUrl" placeholder="https://example.com/very/long/link" autocomplete="off" />
+      <button id="shortenBtn">Shorten</button>
+    </div>
+    <div id="result" class="result hidden">
+      <span id="shortUrl"></span>
+      <button id="copyBtn">Copy</button>
+    </div>
+  </div>
+  <script>
+    const shortenBtn = document.getElementById('shortenBtn');
+    const longUrlInput = document.getElementById('longUrl');
+    const resultDiv = document.getElementById('result');
+    const shortUrlSpan = document.getElementById('shortUrl');
+    const copyBtn = document.getElementById('copyBtn');
+    shortenBtn.addEventListener('click', async () => {
+      const url = longUrlInput.value.trim();
+      if (!url) return alert('Please enter a URL');
+      shortenBtn.disabled = true;
+      shortenBtn.textContent = '...';
+      try {
+        const res = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        shortUrlSpan.textContent = data.shortUrl;
+        resultDiv.classList.remove('hidden');
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        shortenBtn.disabled = false;
+        shortenBtn.textContent = 'Shorten';
+      }
+    });
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(shortUrlSpan.textContent);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+    });
+  </script>
+</body>
+</html>
