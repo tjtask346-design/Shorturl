@@ -1,38 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#10131D" />
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#10131D" />
 <title>Sign up — AiMLinX</title>
-  <link rel="icon" type="image/png" href="/aimlinx.png" />
-  <link rel="apple-touch-icon" href="/aimlinx.png" />
+<link rel="icon" type="image/png" href="/aimlinx.png" />
+<link rel="apple-touch-icon" href="/aimlinx.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/style.css" />
+<script>(function(){try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
-<header class="nav-wrap">
-  <nav class="nav">
-    <a class="brand" href="/">
-      <span class="brand-mark"><img src="/aimlinx.png" alt="AiMLinX" /></span>
-      <span class="brand-name">AiMLinX</span>
-    </a>
-  </nav>
-</header>
+<header class="nav-wrap"><nav class="nav">
+  <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="AiMLinX" /></span><span class="brand-name">AiMLinX</span></a>
+</nav></header>
 <main class="auth-main">
   <div class="auth-card clay-card">
     <h1>Create your account</h1>
-    <p class="auth-sub">Start shortening links in seconds</p>
+    <p class="auth-sub">Start shortening links in seconds — free forever</p>
     <form id="auth-form" novalidate>
-      <div class="auth-field">
-        <label for="email">Email</label>
+      <div class="auth-field"><label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Jane Doe" autocomplete="name" required maxlength="50" />
+      </div>
+      <div class="auth-field"><label for="email">Email</label>
         <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
       </div>
-      <div class="auth-field">
-        <label for="password">Password</label>
+      <div class="auth-field"><label for="password">Password</label>
         <div class="password-wrap">
           <input type="password" id="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required />
           <button type="button" class="eye-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
@@ -41,8 +36,7 @@
           </button>
         </div>
       </div>
-      <div class="auth-field">
-        <label for="confirm">Confirm password</label>
+      <div class="auth-field"><label for="confirm">Confirm password</label>
         <div class="password-wrap">
           <input type="password" id="confirm" name="confirm" placeholder="Repeat password" autocomplete="new-password" required />
           <button type="button" class="eye-toggle" data-target="confirm" aria-label="Show password" aria-pressed="false">
@@ -52,54 +46,36 @@
         </div>
       </div>
       <p class="auth-error" id="auth-error" role="alert"></p>
-      <button type="submit" class="btn btn-primary btn-lg auth-submit" id="submitBtn">
-        <span class="btn-label">Create Account</span>
-        <span class="btn-spinner" aria-hidden="true"></span>
-      </button>
+      <button type="submit" class="btn btn-primary btn-lg auth-submit" id="submitBtn"><span class="btn-label">Create Account</span><span class="btn-spinner" aria-hidden="true"></span></button>
     </form>
     <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
   </div>
 </main>
 <script>
-  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/'; }).catch(() => {});
+  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
   document.querySelectorAll('.eye-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.target);
-      if (!target) return;
-      const show = target.type === 'password';
-      target.type = show ? 'text' : 'password';
-      btn.classList.toggle('revealed', show);
-      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-      btn.setAttribute('aria-pressed', String(show));
-      target.focus();
+      const t = document.getElementById(btn.dataset.target); if (!t) return;
+      const show = t.type === 'password'; t.type = show ? 'text' : 'password';
+      btn.classList.toggle('revealed', show); btn.setAttribute('aria-label', show ? 'Hide' : 'Show'); btn.setAttribute('aria-pressed', String(show)); t.focus();
     });
   });
-  const form = document.getElementById('auth-form');
-  const errorEl = document.getElementById('auth-error');
-  const submitBtn = document.getElementById('submitBtn');
+  const form = document.getElementById('auth-form'), errorEl = document.getElementById('auth-error'), submitBtn = document.getElementById('submitBtn');
   form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorEl.textContent = '';
-    const email = form.email.value.trim();
-    const password = form.password.value;
-    const confirm = form.confirm.value;
-    if (!email || !password || !confirm) { errorEl.textContent = 'Please fill in all fields'; return; }
+    e.preventDefault(); errorEl.textContent = '';
+    const name = form.name.value.trim(), email = form.email.value.trim(), password = form.password.value, confirm = form.confirm.value;
+    if (!name || !email || !password || !confirm) { errorEl.textContent = 'Please fill in all fields'; return; }
+    if (name.length < 2) { errorEl.textContent = 'Name must be at least 2 characters'; return; }
     if (password !== confirm) { errorEl.textContent = 'Passwords do not match'; return; }
     if (password.length < 6) { errorEl.textContent = 'Password must be at least 6 characters'; return; }
     submitBtn.disabled = true; submitBtn.classList.add('loading');
     try {
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Signup failed');
-      location.href = '/';
-    } catch (err) {
-      errorEl.textContent = err.message;
-    } finally {
-      submitBtn.disabled = false; submitBtn.classList.remove('loading');
-    }
+      location.href = '/dashboard.html';
+    } catch (err) { errorEl.textContent = err.message; }
+    finally { submitBtn.disabled = false; submitBtn.classList.remove('loading'); }
   });
 </script>
 </body>

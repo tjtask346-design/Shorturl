@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#10131D" />
 <title>AiMLinX — Shorten Your Long URLs in Seconds</title>
-  <meta name="twitter:image" content="/aimlinx.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content="/aimlinx.png" />
-  <link rel="icon" type="image/png" href="/aimlinx.png" />
-  <link rel="apple-touch-icon" href="/aimlinx.png" />
+<link rel="icon" type="image/png" href="/aimlinx.png" />
+<link rel="apple-touch-icon" href="/aimlinx.png" />
+<meta property="og:image" content="/aimlinx.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="/aimlinx.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/style.css" />
+<script>
+  (function(){try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
@@ -27,20 +30,27 @@
     <ul class="nav-links">
       <li><a href="#home" class="nav-link active">Home</a></li>
       <li><a href="#features" class="nav-link">Features</a></li>
-      <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
-      <li><a href="#pricing" class="nav-link">Pricing</a></li>
-      <li><a href="#faq" class="nav-link">FAQ</a></li>
+      <li><a href="#analytics" class="nav-link">Analytics</a></li>
+      <li><a href="/faq.html" class="nav-link">FAQ</a></li>
+      <li><a href="/about.html" class="nav-link">About</a></li>
     </ul>
     <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
       <a href="/login.html" class="btn btn-ghost nav-login">Login</a>
       <a href="/signup.html" class="btn btn-primary nav-signup">Sign Up</a>
-      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+      <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
     </div>
   </nav>
   <div class="mobile-menu" id="mobile-menu">
-    <a href="#home">Home</a><a href="#features">Features</a><a href="#dashboard">Dashboard</a>
-    <a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-    <div class="mobile-actions"><a href="/login.html" class="btn btn-ghost">Login</a><a href="/signup.html" class="btn btn-primary">Sign Up</a></div>
+    <a href="#home">Home</a><a href="#features">Features</a><a href="#analytics">Analytics</a>
+    <a href="/faq.html">FAQ</a><a href="/about.html">About</a>
+    <div class="mobile-actions">
+      <a href="/login.html" class="btn btn-ghost">Login</a>
+      <a href="/signup.html" class="btn btn-primary">Sign Up</a>
+    </div>
   </div>
 </header>
 
@@ -50,21 +60,22 @@
       <div class="hero-copy">
         <span class="badge"><span class="badge-dot"></span>Shorten • Share • Track</span>
         <h1 class="hero-title">Shorten Your Long URLs <span class="hl">in Seconds</span></h1>
-        <p class="hero-desc">Transform unwieldy links into beautiful, trackable short URLs. Share anywhere, monitor every click, and grow with confidence.</p>
+        <p class="hero-desc">Turn long links into short, powerful URLs. Share them easily and track their performance.</p>
         <div class="hero-ctas">
           <a href="#shortener" class="btn btn-primary btn-lg">Shorten URL <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          <a href="#features" class="btn btn-ghost btn-lg">Learn More</a>
+          <a href="#analytics" class="btn btn-ghost btn-lg">View Analytics</a>
         </div>
         <div class="hero-trust">
           <div class="trust-stats"><strong>10M+</strong><span>links shortened</span></div>
           <div class="trust-stats"><strong>99.9%</strong><span>uptime</span></div>
+          <div class="trust-stats"><strong>100%</strong><span>free forever</span></div>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="clay-illustration">
           <div class="url-long clay-card"><span class="url-label">Long URL</span><span class="url-text">https://example.com/very/long/path?utm=…</span></div>
           <div class="arrow-wrap"><svg viewBox="0 0 48 24" width="48" height="24" fill="none"><path d="M2 12h40" stroke="#39FF88" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M34 4l8 8-8 8" stroke="#39FF88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <div class="url-short clay-card"><span class="url-label">Short URL</span><span class="url-text hl">aimlinx.io/abc123</span><span class="copy-mini"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></div>
+          <div class="url-short clay-card"><span class="url-label">Short URL</span><span class="url-text hl">aimlinx.vercel.app/abc123</span><span class="copy-mini"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></div>
           <div class="chain-float"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#39FF88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
         </div>
       </div>
@@ -73,7 +84,7 @@
 
   <section class="shortener" id="shortener">
     <div class="shortener-card clay-card">
-      <div class="shortener-head"><h2>Shorten your link</h2><p>Paste a URL and get a short, shareable link in seconds.</p></div>
+      <div class="shortener-head"><h2>Shorten your link</h2><p>Paste a URL and get a short, shareable link in seconds. Free forever.</p></div>
       <form class="shortener-form" id="shorten-form" novalidate>
         <div class="input-wrap">
           <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -81,10 +92,24 @@
         </div>
         <button type="submit" class="btn btn-primary btn-lg" id="shortenBtn"><span class="btn-label">Shorten</span><span class="btn-spinner" aria-hidden="true"></span></button>
       </form>
+      <div class="alias-row">
+        <label for="customAlias" class="alias-label">Custom alias (optional)</label>
+        <div class="alias-input-wrap">
+          <span class="alias-prefix">/</span>
+          <input type="text" id="customAlias" placeholder="my-custom-link" autocomplete="off" maxlength="24" />
+        </div>
+      </div>
       <p class="form-hint" id="form-hint" role="status" aria-live="polite"></p>
       <div class="result-card clay-card hidden" id="result" aria-live="polite">
-        <div class="result-info"><span class="result-label">Your short link</span><a class="result-url" id="shortUrl" href="#" target="_blank" rel="noopener">—</a></div>
-        <button class="btn btn-primary btn-copy" id="copyBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyLabel">Copy</span></button>
+        <div class="result-info">
+          <span class="result-label">Your short link</span>
+          <a class="result-url" id="shortUrl" href="#" target="_blank" rel="noopener">—</a>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary btn-copy" id="copyBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyLabel">Copy</span></button>
+          <a class="btn btn-ghost btn-copy" id="openBtn" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>Open</a>
+          <button class="btn btn-ghost btn-copy" id="shareBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Share</button>
+        </div>
       </div>
     </div>
   </section>
@@ -93,14 +118,18 @@
     <div class="section-head"><span class="eyebrow">Features</span><h2>Everything you need to <span class="hl">grow</span></h2><p>Built for creators, marketers, and teams who care about their links.</p></div>
     <div class="feature-grid">
       <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>Lightning Fast</h3><p>Sub-second redirects powered by a global edge network. Every click, everywhere, instantly.</p></article>
-      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div><h3>Track Analytics</h3><p>See clicks, locations, devices, and referrers in real time with beautiful dashboards.</p></article>
-      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Secure &amp; Reliable</h3><p>Enterprise-grade security, encrypted in transit, and 99.9% uptime backed by monitoring.</p></article>
-      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h3>Unlimited Links</h3><p>Create as many short links as you want. No caps, no hidden limits, no surprises.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></div><h3>Track Performance</h3><p>See clicks, referrers, devices, and browsers for each link in real time.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Secure &amp; Reliable</h3><p>Enterprise-grade security, encrypted in transit, and 99.9% uptime.</p></article>
+      <article class="feature-card clay-card"><div class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h3>Unlimited Links</h3><p>Create as many short links as you want. No caps, no hidden limits, ever.</p></article>
     </div>
   </section>
 
-  <section class="dashboard" id="dashboard">
-    <div class="section-head"><span class="eyebrow">Dashboard</span><h2>Your links, <span class="hl">beautifully</span> analyzed</h2><p>A clean, focused view of what matters most.</p></div>
+  <section class="analytics-preview" id="analytics">
+    <div class="section-head">
+      <span class="eyebrow">Analytics Preview</span>
+      <h2>Your links, <span class="hl">beautifully</span> analyzed</h2>
+      <p>A clean, focused view of what matters most. <span class="muted-note">(Demo data shown below — sign in for your real analytics.)</span></p>
+    </div>
     <div class="dash-card clay-card">
       <div class="dash-head"><div class="dash-title">Overview</div><div class="dash-filter"><button class="chip active" data-range="7d">7d</button><button class="chip" data-range="30d">30d</button><button class="chip" data-range="90d">90d</button></div></div>
       <div class="dash-stats">
@@ -120,10 +149,10 @@
 
   <section class="promo">
     <div class="promo-card clay-card">
-      <div class="promo-copy"><span class="eyebrow">Analytics</span><h2>Track. Analyze. <span class="hl">Grow.</span></h2><p>Get detailed insights about your links, including clicks, location and devices. Turn every click into a decision.</p><a href="#shortener" class="btn btn-primary btn-lg">Start Tracking</a></div>
+      <div class="promo-copy"><span class="eyebrow">Analytics</span><h2>Track. Analyze. <span class="hl">Grow.</span></h2><p>Get detailed insights into your shortened links and understand how people interact with them.</p><a href="#shortener" class="btn btn-primary btn-lg">Explore Analytics</a></div>
       <div class="promo-visual" aria-hidden="true">
         <div class="mini-stat clay-card"><div class="mini-row"><span class="dot green"></span><span>Clicks today</span><strong>1,284</strong></div><div class="mini-bar"><span style="width:78%"></span></div></div>
-        <div class="mini-stat clay-card"><div class="mini-row"><span class="dot cyan"></span><span>Top country</span><strong>🇧🇩 BD</strong></div><div class="mini-bar"><span style="width:62%"></span></div></div>
+        <div class="mini-stat clay-card"><div class="mini-row"><span class="dot cyan"></span><span>Top referrer</span><strong>twitter.com</strong></div><div class="mini-bar"><span style="width:62%"></span></div></div>
         <div class="mini-stat clay-card"><div class="mini-row"><span class="dot green"></span><span>Devices</span><strong>Mobile</strong></div><div class="mini-bar"><span style="width:88%"></span></div></div>
       </div>
     </div>
@@ -134,18 +163,17 @@
   <div class="footer-grid">
     <div class="footer-brand">
       <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="AiMLinX" /></span><span class="brand-name">AiMLinX</span></a>
-      <p>Shorten, share, and track your links with a premium URL experience.</p>
+      <p>Free forever. Shorten, share, and track your links with a premium URL experience.</p>
       <div class="socials">
         <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 5.9c-.7.3-1.5.6-2.3.7.8-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1A4 4 0 0 0 12 9v.9A11.4 11.4 0 0 1 3.1 5a4 4 0 0 0 1.2 5.4c-.6 0-1.2-.2-1.8-.5v.1a4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8.1 8.1 0 0 1 2 18.6 11.4 11.4 0 0 0 8.2 20c7.4 0 11.5-6.2 11.5-11.5v-.5c.8-.6 1.5-1.3 2-2.1z"/></svg></a>
-        <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg></a>
-        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.2 8h4.6v13.5H.2V8zm7.5 0h4.4v1.8h.1c.6-1.1 2-2.2 4.1-2.2 4.4 0 5.2 2.9 5.2 6.7v7.2H17v-6.4c0-1.5 0-3.5-2.1-3.5s-2.4 1.6-2.4 3.4v6.5H7.7V8z"/></svg></a>
+        <a href="https://github.com/tjtask346-design/Shorturl" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg></a>
       </div>
     </div>
-    <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="#dashboard">Dashboard</a><a href="#pricing">Pricing</a><a href="#shortener">Shortener</a></div>
-    <div class="footer-col"><h4>Resources</h4><a href="#">Documentation</a><a href="#">API Reference</a><a href="#">Status</a><a href="#">Changelog</a></div>
-    <div class="footer-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">Contact</a></div>
+    <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="#analytics">Analytics</a><a href="#shortener">Shortener</a><a href="/dashboard.html">Dashboard</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/contact.html">Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div>
   </div>
-  <div class="footer-bottom"><span>© <span id="year"></span> AiMLinX. All rights reserved.</span><span>Built with care.</span></div>
+  <div class="footer-bottom"><span>© <span id="year"></span> AiMLinX. All rights reserved.</span><span>Free forever — no payments, no limits.</span></div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

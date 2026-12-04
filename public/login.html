@@ -51,7 +51,7 @@
   </div>
 </main>
 <script>
-  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/'; }).catch(() => {});
+  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
   document.querySelectorAll('.eye-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.target);
@@ -81,7 +81,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Login failed');
-      location.href = '/';
+      location.href = '/dashboard.html';
     } catch (err) {
       errorEl.textContent = err.message;
     } finally {

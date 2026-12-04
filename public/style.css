@@ -288,3 +288,48 @@ section{padding:80px 24px}
   display: block;
   border-radius: inherit;
 }
+
+/* ============ AI_MLINX_V2 ============ */
+/* Light theme */
+[data-theme="light"] {
+  --bg: #F0F2F8;
+  --bg-2: #E5E9F2;
+  --card: #FFFFFF;
+  --elevated: #F5F7FB;
+  --text: #10131D;
+  --text-2: #4B5468;
+  --muted: #7B8296;
+  --border: rgba(0,0,0,0.06);
+  --clay: 8px 8px 24px rgba(0,0,0,0.08), -4px -4px 16px rgba(255,255,255,0.9), inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -1px 0 rgba(0,0,0,0.03);
+}
+[data-theme="light"] body { color: var(--text); }
+[data-theme="light"] .nav-wrap { background: rgba(240,242,248,0.75); }
+[data-theme="light"] .bg-orbs .orb { opacity: .2; }
+[data-theme="light"] .input-wrap input,
+[data-theme="light"] .auth-field input { background: var(--elevated); }
+[data-theme="light"] .mobile-menu,
+[data-theme="light"] .toast { background: var(--card); }
+
+/* Theme toggle */
+.theme-toggle { width: 40px; height: 40px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; color: var(--text-2); transition: all .2s; }
+.theme-toggle:hover { color: var(--accent); background: var(--elevated); }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+
+/* Custom alias row */
+.alias-row { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.alias-label { font-size: .82rem; color: var(--muted); font-weight: 500; }
+.alias-input-wrap { position: relative; display: flex; align-items: center; }
+.alias-prefix { position: absolute; left: 16px; color: var(--muted); font-weight: 600; }
+.alias-input-wrap input { width: 100%; padding: 12px 16px 12px 32px; border-radius: var(--radius-pill); background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: .95rem; outline: none; box-shadow: inset 2px 2px 6px rgba(0,0,0,.35), inset -1px -1px 3px rgba(255,255,255,.02); transition: border-color .2s, box-shadow .2s; }
+.alias-input-wrap input:focus { border-color: rgba(57,255,136,.5); box-shadow: inset 2px 2px 6px rgba(0,0,0,.35), 0 0 0 4px rgba(57,255,136,.1); }
+
+/* Result actions */
+.result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.result-actions .btn { padding: 8px 14px; font-size: .85rem; }
+
+/* Misc */
+.muted-note { color: var(--muted); font-size: .85rem; font-style: italic; }
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+.nav-actions .user-chip { max-width: 140px; }
