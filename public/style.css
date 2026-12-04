@@ -258,3 +258,20 @@ section{padding:80px 24px}
   .auth-card { padding: 32px 22px; }
   .auth-card h1 { font-size: 1.5rem; }
 }
+
+/* PASSWORD TOGGLE */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 48px !important; }
+.eye-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 10px;
+  background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer; border: none;
+  transition: color .2s, background .2s;
+}
+.eye-toggle:hover { color: var(--accent); background: rgba(57,255,136,.08); }
+.eye-toggle:focus-visible { outline: 2px solid rgba(57,255,136,.5); outline-offset: 2px; }
+.eye-toggle svg { pointer-events: none; }
+.eye-toggle .eye-closed { display: none; }
+.eye-toggle.revealed .eye-open { display: none; }
+.eye-toggle.revealed .eye-closed { display: block; }
