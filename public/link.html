@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#10131D" />
+<title>Link Analytics — AiMLinX</title>
+<link rel="icon" type="image/png" href="/aimlinx.png" />
+<link rel="apple-touch-icon" href="/aimlinx.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+<script>(function(){try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<header class="nav-wrap"><nav class="nav">
+  <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="AiMLinX" /></span><span class="brand-name">AiMLinX</span></a>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-link">Home</a></li>
+    <li><a href="/dashboard.html" class="nav-link">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+    <a href="/dashboard.html" class="btn btn-ghost">← Back</a>
+  </div>
+</nav></header>
+
+<main class="dash-main">
+  <div class="dash-hero"><h1 id="linkTitle">Link Analytics</h1>
+    <p><a id="linkShort" href="#" target="_blank" rel="noopener" class="hl" style="font-weight:600">—</a></p>
+  </div>
+
+  <div class="dash-card clay-card">
+    <div class="dash-head">
+      <div class="dash-title">Overview</div>
+      <div class="dash-filter" id="rangeFilter">
+        <button class="chip active" data-range="7d">7d</button>
+        <button class="chip" data-range="30d">30d</button>
+        <button class="chip" data-range="90d">90d</button>
+        <button class="chip" data-range="all">All</button>
+      </div>
+    </div>
+    <div class="dash-stats">
+      <div class="stat clay-card"><span class="stat-label">Total Clicks</span><strong class="stat-value" id="totalClicks">—</strong></div>
+      <div class="stat clay-card"><span class="stat-label">Unique Visitors</span><strong class="stat-value" id="uniqueVisitors">—</strong></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-y"><span id="yMax">—</span><span id="yMid">—</span><span>0</span></div>
+      <div class="chart">
+        <div class="chart-bars" id="chartBars"></div>
+        <div class="chart-x" id="chartX"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Referrers</div></div>
+      <div id="referrers" class="breakdown"></div>
+    </div>
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Devices</div></div>
+      <div id="devices" class="breakdown"></div>
+    </div>
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Browsers</div></div>
+      <div id="browsers" class="breakdown"></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  const root = document.documentElement;
+  const saved = (() => { try { return localStorage.getItem('aimlinx-theme'); } catch { return null; } })();
+  if (saved === 'light') root.setAttribute('data-theme','light');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    if (next === 'light') root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme');
+    try { localStorage.setItem('aimlinx-theme', next); } catch {}
+  });
+
+  const toastEl = document.getElementById('toast'); let tt;
+  function toast(m, t='success') { toastEl.textContent = m; toastEl.className = `toast show ${t}`; clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2500); }
+
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id) { toast('Missing link id', 'error'); location.href = '/dashboard.html'; return; }
+
+  let range = '30d';
+
+  document.getElementById('rangeFilter').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    document.querySelectorAll('#rangeFilter .chip').forEach(c => c.classList.remove('active'));
+    b.classList.add('active'); range = b.dataset.range; load();
+  });
+
+  async function load() {
+    try {
+      const r = await fetch(`/api/links/${id}/analytics?range=${range}`);
+      if (r.status === 401) return location.href = '/login.html';
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      document.getElementById('linkTitle').textContent = `Analytics: /${d.link.code}`;
+      const shortLink = document.getElementById('linkShort');
+      shortLink.textContent = d.link.shortUrl; shortLink.href = d.link.shortUrl;
+      document.getElementById('totalClicks').textContent = d.totals.clicks.toLocaleString();
+      document.getElementById('uniqueVisitors').textContent = d.totals.uniqueVisitors.toLocaleString();
+      renderChart(d.byDay);
+      renderBreakdown('referrers', d.referrers);
+      renderBreakdown('devices', d.devices);
+      renderBreakdown('browsers', d.browsers);
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  function renderChart(byDay) {
+    const barsEl = document.getElementById('chartBars'), xEl = document.getElementById('chartX');
+    if (!byDay.length) {
+      barsEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px">No clicks in this period</div>';
+      xEl.innerHTML = ''; document.getElementById('yMax').textContent = '0'; document.getElementById('yMid').textContent = '0'; return;
+    }
+    const max = Math.max(...byDay.map(d => d.count), 1);
+    document.getElementById('yMax').textContent = max;
+    document.getElementById('yMid').textContent = Math.round(max / 2);
+    const recent = byDay.slice(-14);
+    barsEl.innerHTML = recent.map(d => `<span style="--h:${Math.max(6, (d.count/max)*100)}%" title="${d.date}: ${d.count} clicks"></span>`).join('');
+    xEl.innerHTML = recent.map(d => `<span>${d.date.slice(5)}</span>`).join('');
+    barsEl.style.gridTemplateColumns = `repeat(${recent.length}, 1fr)`;
+    xEl.style.gridTemplateColumns = `repeat(${recent.length}, 1fr)`;
+  }
+
+  function renderBreakdown(id, items) {
+    const el = document.getElementById(id);
+    if (!items.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.9rem">No data</p>'; return; }
+    const total = items.reduce((s,i) => s + i.count, 0);
+    el.innerHTML = items.map(i => {
+      const pct = Math.round((i.count / total) * 100);
+      return `<div class="breakdown-row"><span>${escapeHtml(i.name)}</span><span>${i.count} (${pct}%)</span></div><div class="breakdown-bar"><span style="width:${pct}%"></span></div>`;
+    }).join('');
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  load();
+})();
+</script>
+</body>
+</html>

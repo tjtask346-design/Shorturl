@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#10131D" />
+<title>Dashboard — AiMLinX</title>
+<link rel="icon" type="image/png" href="/aimlinx.png" />
+<link rel="apple-touch-icon" href="/aimlinx.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+<script>(function(){try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<header class="nav-wrap"><nav class="nav">
+  <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="AiMLinX" /></span><span class="brand-name">AiMLinX</span></a>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-link">Home</a></li>
+    <li><a href="/dashboard.html" class="nav-link active">Dashboard</a></li>
+    <li><a href="/#shortener" class="nav-link">New Link</a></li>
+    <li><a href="/#analytics" class="nav-link">Analytics</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+    <span id="userChip" class="user-chip">…</span>
+    <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+  </div>
+</nav></header>
+
+<main class="dash-main">
+  <div class="dash-hero">
+    <h1>Welcome back, <span class="hl" id="userName">friend</span></h1>
+    <p>Manage your links, view analytics, and manage your account.</p>
+  </div>
+
+  <div class="dash-stats" id="summaryStats">
+    <div class="stat clay-card"><span class="stat-label">Total Links</span><strong class="stat-value" id="statLinks">—</strong></div>
+    <div class="stat clay-card"><span class="stat-label">Total Clicks</span><strong class="stat-value" id="statClicks">—</strong></div>
+    <div class="stat clay-card"><span class="stat-label">Avg. Clicks / Link</span><strong class="stat-value" id="statAvg">—</strong></div>
+  </div>
+
+  <div class="dash-tabs">
+    <button class="chip active" data-tab="links">My Links</button>
+    <button class="chip" data-tab="account">Account</button>
+  </div>
+
+  <section class="tab-panel" id="tab-links">
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Your Links</div><div class="dash-filter"><button class="chip" id="refreshLinks">Refresh</button></div></div>
+      <div id="linksEmpty" class="empty-state hidden">
+        <p>You haven't created any links yet.</p>
+        <a href="/#shortener" class="btn btn-primary">Create your first link</a>
+      </div>
+      <div class="link-list" id="linkList"></div>
+      <div class="pagination hidden" id="pagination">
+        <button class="btn btn-ghost" id="prevPage">← Prev</button>
+        <span id="pageInfo">Page 1 / 1</span>
+        <button class="btn btn-ghost" id="nextPage">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel hidden" id="tab-account">
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Profile</div></div>
+      <form id="profileForm" class="settings-form">
+        <div class="auth-field"><label for="profileName">Full Name</label><input type="text" id="profileName" maxlength="50" required /></div>
+        <div class="auth-field"><label for="profileEmail">Email</label><input type="email" id="profileEmail" disabled /></div>
+        <button type="submit" class="btn btn-primary">Save Name</button>
+      </form>
+    </div>
+
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Change Password</div></div>
+      <form id="passwordForm" class="settings-form">
+        <div class="auth-field"><label for="currentPassword">Current Password</label><input type="password" id="currentPassword" required /></div>
+        <div class="auth-field"><label for="newPassword">New Password</label><input type="password" id="newPassword" required minlength="6" /></div>
+        <div class="auth-field"><label for="confirmPassword">Confirm New Password</label><input type="password" id="confirmPassword" required minlength="6" /></div>
+        <button type="submit" class="btn btn-primary">Update Password</button>
+      </form>
+    </div>
+
+    <div class="dash-card clay-card danger-zone">
+      <div class="dash-head"><div class="dash-title">Danger Zone</div></div>
+      <p>Deleting your account permanently removes all your links and analytics. This cannot be undone.</p>
+      <button class="btn btn-danger" id="deleteAccountBtn">Delete Account</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  // Theme
+  const root = document.documentElement, themeBtn = document.getElementById('themeToggle');
+  function apply(t) { if (t === 'light') root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme'); }
+  const saved = (() => { try { return localStorage.getItem('aimlinx-theme'); } catch { return null; } })();
+  apply(saved === 'light' ? 'light' : 'dark');
+  themeBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    apply(next); try { localStorage.setItem('aimlinx-theme', next); } catch {}
+  });
+
+  // Toast
+  const toastEl = document.getElementById('toast'); let tt;
+  function toast(msg, type='success') { toastEl.textContent = msg; toastEl.className = `toast show ${type}`; clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2500); }
+  window.toast = toast;
+
+  // Auth guard
+  let me = null;
+  fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject()).then(u => {
+    me = u;
+    document.getElementById('userChip').textContent = u.name || u.email;
+    document.getElementById('userName').textContent = u.name || u.email.split('@')[0];
+    document.getElementById('profileName').value = u.name || '';
+    document.getElementById('profileEmail').value = u.email;
+    loadLinks();
+  }).catch(() => location.href = '/login.html');
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }); location.href = '/';
+  });
+
+  // Tabs
+  document.querySelectorAll('.dash-tabs .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.dash-tabs .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + chip.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  // Links
+  let page = 1, totalPages = 1, allLinks = [];
+  const listEl = document.getElementById('linkList');
+  const emptyEl = document.getElementById('linksEmpty');
+  const pagEl = document.getElementById('pagination');
+  const pageInfo = document.getElementById('pageInfo');
+
+  async function loadLinks() {
+    try {
+      const r = await fetch(`/api/links?page=${page}&limit=20`);
+      const data = await r.json();
+      allLinks = data.links; totalPages = data.totalPages;
+      document.getElementById('statLinks').textContent = data.total.toLocaleString();
+      document.getElementById('statClicks').textContent = data.links.reduce((s,l) => s + l.clicks, 0).toLocaleString();
+      document.getElementById('statAvg').textContent = data.total ? Math.round(data.links.reduce((s,l)=>s+l.clicks,0) / data.links.length) : 0;
+      renderLinks();
+    } catch { toast('Failed to load links', 'error'); }
+  }
+
+  function renderLinks() {
+    if (!allLinks.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); pagEl.classList.add('hidden'); return; }
+    emptyEl.classList.add('hidden');
+    listEl.innerHTML = allLinks.map(l => `
+      <div class="link-row clay-card" data-id="${l.id}">
+        <div class="link-row-main">
+          <div class="link-row-url" title="${escapeHtml(l.url)}">${escapeHtml(l.url)}</div>
+          <a class="link-row-short" href="${l.shortUrl}" target="_blank" rel="noopener">${escapeHtml(l.shortUrl)}</a>
+        </div>
+        <div class="link-row-meta">
+          <div class="link-clicks"><span class="stat-label">Clicks</span><strong>${l.clicks}</strong></div>
+          <div class="link-date"><span class="stat-label">Created</span><span>${new Date(l.createdAt).toLocaleDateString()}</span></div>
+        </div>
+        <div class="link-row-actions">
+          <button class="btn btn-ghost btn-sm copy-btn" data-url="${l.shortUrl}">Copy</button>
+          <a class="btn btn-ghost btn-sm" href="${l.shortUrl}" target="_blank" rel="noopener">Open</a>
+          <a class="btn btn-ghost btn-sm" href="/link.html?id=${l.id}">Analytics</a>
+          <button class="btn btn-ghost btn-sm delete-btn" data-id="${l.id}">Delete</button>
+        </div>
+      </div>`).join('');
+    pagEl.classList.remove('hidden');
+    pageInfo.textContent = `Page ${page} / ${totalPages}`;
+
+    listEl.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.url); toast('Copied!'); } catch { toast('Copy failed', 'error'); }
+    }));
+    listEl.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Delete this link? Analytics will also be deleted.')) return;
+      try {
+        const res = await fetch(`/api/links/${b.dataset.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error();
+        toast('Link deleted'); loadLinks();
+      } catch { toast('Delete failed', 'error'); }
+    }));
+  }
+
+  document.getElementById('prevPage').addEventListener('click', () => { if (page > 1) { page--; loadLinks(); } });
+  document.getElementById('nextPage').addEventListener('click', () => { if (page < totalPages) { page++; loadLinks(); } });
+  document.getElementById('refreshLinks').addEventListener('click', () => { loadLinks(); toast('Refreshed'); });
+
+  // Profile
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('profileName').value.trim();
+    if (name.length < 2) return toast('Name too short', 'error');
+    try {
+      const r = await fetch('/api/user/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      document.getElementById('userChip').textContent = d.name;
+      document.getElementById('userName').textContent = d.name;
+      toast('Name updated');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  // Password
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur = document.getElementById('currentPassword').value;
+    const np = document.getElementById('newPassword').value;
+    const cp = document.getElementById('confirmPassword').value;
+    if (np !== cp) return toast('Passwords do not match', 'error');
+    if (np.length < 6) return toast('Password too short', 'error');
+    try {
+      const r = await fetch('/api/user/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: cur, newPassword: np }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      toast('Password updated');
+      document.getElementById('passwordForm').reset();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  // Delete account
+  document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+    const pw = prompt('Type your password to permanently delete your account:');
+    if (!pw) return;
+    if (!confirm('This permanently deletes ALL your links and analytics. Continue?')) return;
+    try {
+      const r = await fetch('/api/user/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      location.href = '/';
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+})();
+</script>
+</body>
+</html>
