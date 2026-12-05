@@ -11,8 +11,10 @@ const clientOptions = {
   connectTimeoutMS: 15000,
   socketTimeoutMS: 30000,
   maxPoolSize: 10,
-  // 🔑 Fix for Render SSL alert 80 (driver 6.9+ issue)
-  autoSelectFamily: false,
+  // Driver 6.8.2 does NOT support autoSelectFamily (that's 6.9.0+).
+  // 6.8.2 doesn't have the IPv6/IPv4 breaking change, so we just
+  // force IPv4 with `family: 4` to be safe on Render's network.
+  family: 4,
   retryWrites: true,
   retryReads: true,
 };
@@ -35,7 +37,7 @@ export async function getDb() {
         console.error('[MongoDB] ❌ Connection FAILED:', err.message);
         console.error('[MongoDB] Error code:', err.code);
         console.error('[MongoDB] Error name:', err.name);
-        clientPromise = null; // allow retry on next request
+        clientPromise = null;
         throw err;
       });
   }
