@@ -5,12 +5,12 @@ import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
 const firebaseConfig = {
-  apiKey:            "REPLACE_WITH_API_KEY",
-  authDomain:        "REPLACE_WITH_PROJECT.firebaseapp.com",
-  projectId:         "REPLACE_WITH_PROJECT_ID",
-  storageBucket:     "REPLACE_WITH_PROJECT.appspot.com",
-  messagingSenderId: "REPLACE_WITH_SENDER_ID",
-  appId:             "REPLACE_WITH_APP_ID"
+  apiKey:            "AIzaSyBtYVWxjS2T5G7I6N75bRZ5QjUa5b-xuiA",
+  authDomain:        "sh0rtlinx.firebaseapp.com",
+  projectId:         "sh0rtlinx",
+  storageBucket:     "sh0rtlinx.firebasestorage.app",
+  messagingSenderId: "475675072207"
+  appId:             "1:475675072207:web:0fce03a64b51ffa86349ba"
 };
 
 export const app = initializeApp(firebaseConfig);
