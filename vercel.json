@@ -7,7 +7,13 @@
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/:code", "destination": "https://shortlinx-api.onrender.com/:code" }
+    { "source": "/terms", "destination": "/terms.html" }
+  ],
+  "redirects": [
+    {
+      "source": "/:code([a-zA-Z0-9_-]{3,32})",
+      "destination": "https://shorturl-whiq.onrender.com/:code",
+      "permanent": false
+    }
   ]
 }
