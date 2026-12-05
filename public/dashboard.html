@@ -71,15 +71,7 @@
       </form>
     </div>
 
-    <div class="dash-card clay-card">
-      <div class="dash-head"><div class="dash-title">Change Password</div></div>
-      <form id="passwordForm" class="settings-form">
-        <div class="auth-field"><label for="currentPassword">Current Password</label><input type="password" id="currentPassword" required /></div>
-        <div class="auth-field"><label for="newPassword">New Password</label><input type="password" id="newPassword" required minlength="6" /></div>
-        <div class="auth-field"><label for="confirmPassword">Confirm New Password</label><input type="password" id="confirmPassword" required minlength="6" /></div>
-        <button type="submit" class="btn btn-primary">Update Password</button>
-      </form>
-    </div>
+    
 
     <div class="dash-card clay-card danger-zone">
       <div class="dash-head"><div class="dash-title">Danger Zone</div></div>
@@ -108,15 +100,25 @@
   window.toast = toast;
 
   // Auth guard
-  let me = null;
-  slxFetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject()).then(u => {
-    me = u;
-    document.getElementById('userChip').textContent = u.name || u.email;
-    document.getElementById('userName').textContent = u.name || u.email.split('@')[0];
-    document.getElementById('profileName').value = u.name || '';
-    document.getElementById('profileEmail').value = u.email;
-    loadLinks();
-  }).catch(() => location.href = '/login.html');
+  (async () => {
+    try {
+      const { auth } = await import('/firebase-config.js');
+      const { onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+      onAuthStateChanged(auth, async (u) => {
+        if (!u) return location.href = '/login.html';
+        try {
+          const r = await slxFetch('/api/auth/me');
+          if (!r.ok) return location.href = '/login.html';
+          const me = await r.json();
+          document.getElementById('userChip').textContent = me.name || me.email;
+          document.getElementById('userName').textContent = me.name || me.email.split('@')[0];
+          document.getElementById('profileName').value = me.name || '';
+          document.getElementById('profileEmail').value = me.email;
+          loadLinks();
+        } catch { location.href = '/login.html'; }
+      });
+    } catch { location.href = '/login.html'; }
+  })();
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {
     await slxFetch('/api/auth/logout', { method: 'POST' }); location.href = '/';
