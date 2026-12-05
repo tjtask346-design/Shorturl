@@ -56,5 +56,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (function(){var r=document.documentElement;try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')r.setAttribute('data-theme','light');}catch(e){}
 document.getElementById('themeToggle').addEventListener('click',function(){var n=r.getAttribute('data-theme')==='light'?'dark':'light';if(n==='light')r.setAttribute('data-theme','light');else r.removeAttribute('data-theme');try{localStorage.setItem('aimlinx-theme',n);}catch(e){}});})();
 </script>
+<script src="/config.js"></script>
+<script src="/api-helper.js"></script>
 </body>
 </html>

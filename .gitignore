@@ -1,5 +1,8 @@
 node_modules/
-.vercel
 .env
-.env*
+.env.*
+!.env.example
+.vercel
 .DS_Store
+package.json.old
+*.bak

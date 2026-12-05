@@ -52,7 +52,7 @@
   </div>
 </main>
 <script>
-  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
+  slxFetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
   document.querySelectorAll('.eye-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const t = document.getElementById(btn.dataset.target); if (!t) return;
@@ -70,7 +70,7 @@
     if (password.length < 6) { errorEl.textContent = 'Password must be at least 6 characters'; return; }
     submitBtn.disabled = true; submitBtn.classList.add('loading');
     try {
-      const res = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
+      const res = await slxFetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Signup failed');
       location.href = '/dashboard.html';
@@ -78,5 +78,7 @@
     finally { submitBtn.disabled = false; submitBtn.classList.remove('loading'); }
   });
 </script>
+<script src="/config.js"></script>
+<script src="/api-helper.js"></script>
 </body>
 </html>

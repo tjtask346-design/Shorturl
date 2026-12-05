@@ -109,7 +109,7 @@
 
   // Auth guard
   let me = null;
-  fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject()).then(u => {
+  slxFetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject()).then(u => {
     me = u;
     document.getElementById('userChip').textContent = u.name || u.email;
     document.getElementById('userName').textContent = u.name || u.email.split('@')[0];
@@ -119,7 +119,7 @@
   }).catch(() => location.href = '/login.html');
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await fetch('/api/auth/logout', { method: 'POST' }); location.href = '/';
+    await slxFetch('/api/auth/logout', { method: 'POST' }); location.href = '/';
   });
 
   // Tabs
@@ -141,7 +141,7 @@
 
   async function loadLinks() {
     try {
-      const r = await fetch(`/api/links?page=${page}&limit=20`);
+      const r = await slxFetch(`/api/links?page=${page}&limit=20`);
       const data = await r.json();
       allLinks = data.links; totalPages = data.totalPages;
       document.getElementById('statLinks').textContent = data.total.toLocaleString();
@@ -180,7 +180,7 @@
     listEl.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', async () => {
       if (!confirm('Delete this link? Analytics will also be deleted.')) return;
       try {
-        const res = await fetch(`/api/links/${b.dataset.id}`, { method: 'DELETE' });
+        const res = await slxFetch(`/api/links/${b.dataset.id}`, { method: 'DELETE' });
         if (!res.ok) throw new Error();
         toast('Link deleted'); loadLinks();
       } catch { toast('Delete failed', 'error'); }
@@ -197,7 +197,7 @@
     const name = document.getElementById('profileName').value.trim();
     if (name.length < 2) return toast('Name too short', 'error');
     try {
-      const r = await fetch('/api/user/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      const r = await slxFetch('/api/user/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Failed');
       document.getElementById('userChip').textContent = d.name;
@@ -215,7 +215,7 @@
     if (np !== cp) return toast('Passwords do not match', 'error');
     if (np.length < 6) return toast('Password too short', 'error');
     try {
-      const r = await fetch('/api/user/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: cur, newPassword: np }) });
+      const r = await slxFetch('/api/user/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: cur, newPassword: np }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Failed');
       toast('Password updated');
@@ -229,7 +229,7 @@
     if (!pw) return;
     if (!confirm('This permanently deletes ALL your links and analytics. Continue?')) return;
     try {
-      const r = await fetch('/api/user/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+      const r = await slxFetch('/api/user/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Failed');
       location.href = '/';
@@ -239,5 +239,7 @@
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 })();
 </script>
+<script src="/config.js"></script>
+<script src="/api-helper.js"></script>
 </body>
 </html>

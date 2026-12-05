@@ -51,7 +51,7 @@
   </div>
 </main>
 <script>
-  fetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
+  slxFetch('/api/auth/me').then(r => { if (r.ok) location.href = '/dashboard.html'; }).catch(() => {});
   document.querySelectorAll('.eye-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.target);
@@ -75,7 +75,7 @@
     if (!email || !password) { errorEl.textContent = 'Please fill in all fields'; return; }
     submitBtn.disabled = true; submitBtn.classList.add('loading');
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await slxFetch('/api/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
@@ -89,5 +89,7 @@
     }
   });
 </script>
+<script src="/config.js"></script>
+<script src="/api-helper.js"></script>
 </body>
 </html>

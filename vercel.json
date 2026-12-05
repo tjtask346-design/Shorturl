@@ -8,6 +8,6 @@
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/:code", "destination": "/api/[code]" }
+    { "source": "/:code", "destination": "https://shortlinx-api.onrender.com/:code" }
   ]
 }
