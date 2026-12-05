@@ -7,8 +7,16 @@ let indexesDone = false;
 export async function getDb() {
   if (!clientPromise) {
     const client = new MongoClient(config.mongoUri, {
-      serverSelectionTimeoutMS: 8000,
+      serverSelectionTimeoutMS: 15000,
+      connectTimeoutMS: 15000,
+      socketTimeoutMS: 30000,
       maxPoolSize: 10,
+      // 🔑 THE FIX: driver 6.9+ defaults autoSelectFamily:true which
+      // breaks TLS handshake on Render → SSL alert 80
+      autoSelectFamily: false,
+      // extra safety
+      tls: true,
+      tlsMinVersion: 'TLS1.2',
     });
     clientPromise = client.connect();
   }
@@ -22,6 +30,7 @@ export async function getDb() {
       await db.collection('links').createIndex({ userId: 1, createdAt: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, timestamp: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, visitorHash: 1 });
+      console.log('[MongoDB] Indexes ensured');
     } catch (e) { console.error('Index ensure:', e.message); }
   }
   return db;
