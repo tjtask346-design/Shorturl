@@ -7,6 +7,7 @@ import hpp from 'hpp';
 import { config } from './config.js';
 import { generalLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import { pingDb, getConnectionState } from './db.js';
 import authRoutes from './routes/auth.js';
 import linksRoutes from './routes/links.js';
 import userRoutes from './routes/user.js';
@@ -39,7 +40,12 @@ app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(mongoSanitize());
 app.use(hpp());
 
-app.get('/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
+// Health endpoints
+app.get('/health', (req, res) => res.json({ ok: true, ts: Date.now(), ...getConnectionState() }));
+app.get('/health/db', async (req, res) => {
+  const result = await pingDb();
+  res.status(result.ok ? 200 : 503).json(result);
+});
 
 app.use('/api', generalLimiter);
 app.use('/api/auth', authRoutes);
@@ -51,8 +57,27 @@ app.use('/', redirectRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(config.port, () => {
+app.listen(config.port, async () => {
   console.log(`[ShortLinx API] Listening on ${config.port} | env=${config.env}`);
   console.log(`[ShortLinx API] Frontend: ${config.frontendUrl}`);
   console.log(`[ShortLinx API] Origins: ${config.allowedOrigins.join(', ')}`);
+
+  // Startup MongoDB ping
+  console.log('\n[MongoDB] Testing connection on startup...');
+  const r = await pingDb();
+  if (r.ok) {
+    console.log('[MongoDB] ✅ Startup ping SUCCESS');
+  } else {
+    console.log('[MongoDB] ❌ Startup ping FAILED');
+    console.log('[MongoDB]    Error:', r.error);
+    console.log('[MongoDB]    Code:', r.code);
+    console.log('[MongoDB]    URI:', r.uri);
+    console.log('');
+    console.log('🔴 COMMON CAUSES:');
+    console.log('   1) MongoDB Atlas → Network Access → 0.0.0.0/0 not whitelisted');
+    console.log('   2) Wrong password in MONGODB_URI (rotated in Atlas but not here)');
+    console.log('   3) Special chars in password not URL-encoded (@ → %40, : → %3A)');
+    console.log('   4) Cluster paused (free tier pauses after inactivity)');
+  }
+  console.log('');
 });

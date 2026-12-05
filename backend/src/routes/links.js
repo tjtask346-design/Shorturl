@@ -16,7 +16,6 @@ const CreateSchema = z.object({
   customAlias: z.string().trim().regex(/^[a-zA-Z0-9_-]{3,24}$/).optional().nullable(),
 });
 
-// POST /api/create
 router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
   try {
     const parsed = CreateSchema.safeParse(req.body);
@@ -45,7 +44,6 @@ router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// GET /api/links
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     const db = await getDb();
@@ -68,7 +66,6 @@ router.get('/', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// GET /api/links/:id
 router.get('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
@@ -79,7 +76,6 @@ router.get('/:id', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// PATCH /api/links/:id
 router.patch('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
@@ -98,7 +94,6 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// DELETE /api/links/:id
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
@@ -112,7 +107,6 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// GET /api/links/:id/analytics
 router.get('/:id/analytics', requireAuth, async (req, res, next) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });

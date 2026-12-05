@@ -13,7 +13,6 @@ router.get('/:code', async (req, res, next) => {
     if (!link) return res.status(404).send('Not found');
 
     const ua = req.headers['user-agent'] || '';
-    // Fire-and-forget analytics
     db.collection('clickEvents').insertOne({
       linkId: link._id, timestamp: new Date(),
       visitorHash: visitorHash(req),
