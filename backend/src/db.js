@@ -17,12 +17,12 @@ export async function getDb() {
   if (!indexesDone) {
     indexesDone = true;
     try {
-      await db.collection('users').createIndex({ email: 1 }, { unique: true });
+      await db.collection('users').createIndex({ firebaseUid: 1 }, { unique: true, sparse: true });
       await db.collection('links').createIndex({ code: 1 }, { unique: true });
       await db.collection('links').createIndex({ userId: 1, createdAt: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, timestamp: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, visitorHash: 1 });
-    } catch (e) { console.error('Index ensure failed:', e.message); }
+    } catch (e) { console.error('Index ensure:', e.message); }
   }
   return db;
 }
