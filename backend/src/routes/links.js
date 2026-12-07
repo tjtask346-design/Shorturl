@@ -28,18 +28,22 @@ router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
     if (parsed.data.customAlias) {
       const alias = parsed.data.customAlias;
       if (RESERVED.has(alias.toLowerCase())) return res.status(400).json({ error: 'Alias reserved' });
-      if (await db.collection('links').findOne({ code: alias })) return res.status(409).json({ error: 'Alias taken' });
       code = alias;
     } else {
       code = nanoid(8);
       for (let i = 0; i < 3 && await db.collection('links').findOne({ code }); i++) code = nanoid(8);
     }
 
-    await db.collection('links').insertOne({
-      code, url: v.url, userId: req.user?.userId || null,
-      customAlias: parsed.data.customAlias || null,
-      clicks: 0, createdAt: new Date(),
-    });
+    try {
+      await db.collection('links').insertOne({
+        code, url: v.url, userId: req.user?.userId || null,
+        customAlias: parsed.data.customAlias || null,
+        clicks: 0, createdAt: new Date(),
+      });
+    } catch (err) {
+      if (err.code === 11000) return res.status(409).json({ error: 'Alias taken' });
+      throw err;
+    }
     res.status(201).json({ shortUrl: `${config.frontendUrl}/${code}`, code });
   } catch (e) { next(e); }
 });
@@ -51,12 +55,19 @@ router.get('/', requireAuth, async (req, res, next) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
     const skip = (page - 1) * limit;
     const filter = { userId: req.user.userId };
-    const [items, total] = await Promise.all([
+    const [items, total, agg] = await Promise.all([
       db.collection('links').find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
       db.collection('links').countDocuments(filter),
+      db.collection('links').aggregate([
+        { $match: filter },
+        { $group: { _id: null, totalClicks: { $sum: '$clicks' } } },
+      ]).toArray(),
     ]);
+    const totalClicks = agg[0]?.totalClicks || 0;
     res.json({
       page, limit, total, totalPages: Math.ceil(total / limit) || 1,
+      totalClicks,
+      avgClicks: total ? Math.round(totalClicks / total) : 0,
       links: items.map(l => ({
         id: l._id.toString(), code: l.code, url: l.url,
         shortUrl: `${config.frontendUrl}/${l.code}`,
@@ -85,11 +96,16 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
     const db = await getDb();
     const clash = await db.collection('links').findOne({ code: customAlias, _id: { $ne: new ObjectId(req.params.id) } });
     if (clash) return res.status(409).json({ error: 'Alias taken' });
-    const r = await db.collection('links').updateOne(
-      { _id: new ObjectId(req.params.id), userId: req.user.userId },
-      { $set: { code: customAlias, customAlias } }
-    );
-    if (!r.matchedCount) return res.status(404).json({ error: 'Not found' });
+    try {
+      const r = await db.collection('links').updateOne(
+        { _id: new ObjectId(req.params.id), userId: req.user.userId },
+        { $set: { code: customAlias, customAlias } }
+      );
+      if (!r.matchedCount) return res.status(404).json({ error: 'Not found' });
+    } catch (err) {
+      if (err.code === 11000) return res.status(409).json({ error: 'Alias taken' });
+      throw err;
+    }
     res.json({ ok: true, code: customAlias });
   } catch (e) { next(e); }
 });

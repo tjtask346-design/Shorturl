@@ -52,14 +52,14 @@ export async function optionalAuth(req, res, next) {
   }
   try {
     const decoded = await admin.auth().verifyIdToken(header.slice(7));
-    const db = await getDb();
-    const user = await db.collection('users').findOne({ firebaseUid: decoded.uid });
-    req.user = user ? {
+    // IMPORTANT: use syncUser so anonymous-then-login flows get a real userId
+    const user = await syncUser(decoded);
+    req.user = {
       userId: user._id.toString(),
       firebaseUid: decoded.uid,
       email: user.email,
       name: user.name,
-    } : null;
+    };
   } catch {
     req.user = null;
   }

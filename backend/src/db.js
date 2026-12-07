@@ -11,9 +11,6 @@ const clientOptions = {
   connectTimeoutMS: 15000,
   socketTimeoutMS: 30000,
   maxPoolSize: 10,
-  // Driver 6.8.2 does NOT support autoSelectFamily (that's 6.9.0+).
-  // 6.8.2 doesn't have the IPv6/IPv4 breaking change, so we just
-  // force IPv4 with `family: 4` to be safe on Render's network.
   family: 4,
   retryWrites: true,
   retryReads: true,
@@ -45,16 +42,17 @@ export async function getDb() {
   const db = c.db(config.mongoDb);
 
   if (!indexesDone) {
-    indexesDone = true;
     try {
       await db.collection('users').createIndex({ firebaseUid: 1 }, { unique: true, sparse: true });
       await db.collection('links').createIndex({ code: 1 }, { unique: true });
       await db.collection('links').createIndex({ userId: 1, createdAt: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, timestamp: -1 });
       await db.collection('clickEvents').createIndex({ linkId: 1, visitorHash: 1 });
+      indexesDone = true;
       console.log('[MongoDB] ✅ Indexes ensured');
     } catch (e) {
-      console.error('[MongoDB] ⚠️  Index ensure failed:', e.message);
+      // Do NOT flip indexesDone — will retry on next getDb() call
+      console.error('[MongoDB] ⚠️  Index ensure failed (will retry):', e.message);
     }
   }
   return db;
@@ -79,4 +77,18 @@ export async function pingDb() {
 
 export function getConnectionState() {
   return { isConnected, lastError };
+}
+
+export async function closeDb() {
+  if (clientPromise) {
+    try {
+      const c = await clientPromise;
+      await c.close();
+      console.log('[MongoDB] ✅ Connection closed');
+    } catch (e) {
+      console.error('[MongoDB] Close failed:', e.message);
+    }
+    clientPromise = null;
+    isConnected = false;
+  }
 }

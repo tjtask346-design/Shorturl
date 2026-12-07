@@ -12,6 +12,12 @@ router.get('/:code', async (req, res, next) => {
     const link = await db.collection('links').findOne({ code });
     if (!link) return res.status(404).send('Not found');
 
+    // Re-validate target (defense-in-depth against direct DB tampering)
+    let target;
+    try { target = new URL(link.url); }
+    catch { return res.status(500).send('Invalid target'); }
+    if (!['http:', 'https:'].includes(target.protocol)) return res.status(500).send('Invalid target');
+
     const ua = req.headers['user-agent'] || '';
     db.collection('clickEvents').insertOne({
       linkId: link._id, timestamp: new Date(),
@@ -21,7 +27,7 @@ router.get('/:code', async (req, res, next) => {
     }).catch(() => {});
     db.collection('links').updateOne({ _id: link._id }, { $inc: { clicks: 1 } }).catch(() => {});
 
-    return res.redirect(302, link.url);
+    return res.redirect(302, target.toString());
   } catch (e) { next(e); }
 });
 

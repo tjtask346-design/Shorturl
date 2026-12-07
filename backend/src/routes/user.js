@@ -23,9 +23,8 @@ router.post('/update', requireAuth, async (req, res, next) => {
 
 router.post('/delete', requireAuth, async (req, res, next) => {
   try {
-    try { await admin.auth().deleteUser(req.user.firebaseUid); }
-    catch (e) { console.error('Firebase delete failed:', e.message); }
-
+    // 1) Clean up Mongo data first — irreversible Firebase delete happens LAST
+    //    so a Mongo failure can still be retried without orphaning links.
     const db = await getDb();
     const ids = (await db.collection('links')
       .find({ userId: req.user.userId })
@@ -34,6 +33,11 @@ router.post('/delete', requireAuth, async (req, res, next) => {
     if (ids.length) await db.collection('clickEvents').deleteMany({ linkId: { $in: ids } });
     await db.collection('links').deleteMany({ userId: req.user.userId });
     await db.collection('users').deleteOne({ _id: new ObjectId(req.user.userId) });
+
+    // 2) Only after DB cleanup succeeded, delete the Firebase user
+    try { await admin.auth().deleteUser(req.user.firebaseUid); }
+    catch (e) { console.error('[user/delete] Firebase delete failed:', e.message); }
+
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
