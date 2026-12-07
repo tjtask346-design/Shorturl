@@ -91,7 +91,7 @@ if (form) {
     if (aliasInput && aliasInput.value.trim()) body.customAlias = aliasInput.value.trim();
     setLoading(true);
     try {
-      const res = await slxFetch('/api/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await slxFetch('/api/links/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed');
       shortUrlLink.textContent = data.shortUrl; shortUrlLink.href = data.shortUrl;
@@ -119,10 +119,12 @@ if (shareBtn) shareBtn.addEventListener('click', async () => {
   }
 });
 
+async function doLogout(){try{const {signOut}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');if(window.slxAuth)await signOut(window.slxAuth);}catch(e){}localStorage.removeItem('slx_idToken');location.reload();}
+
 // Auth nav state
 (async () => {
   try {
-    const res = await fetch('/api/auth/me');
+    const res = await slxFetch('/api/auth/me');
     if (!res.ok) return;
     const user = await res.json();
     const label = user.name || user.email;
@@ -135,7 +137,7 @@ if (shareBtn) shareBtn.addEventListener('click', async () => {
       chip.textContent = label; chip.title = user.email;
       const logoutBtn = document.createElement('button');
       logoutBtn.className = 'btn btn-ghost'; logoutBtn.textContent = 'Logout';
-      logoutBtn.addEventListener('click', async () => { await slxFetch('/api/auth/logout', { method: 'POST' }); location.reload(); });
+      logoutBtn.addEventListener('click', async () => { await doLogout(); });
       const burger = actions.querySelector('.hamburger');
       actions.insertBefore(chip, burger);
       actions.insertBefore(logoutBtn, burger);
@@ -148,7 +150,7 @@ if (shareBtn) shareBtn.addEventListener('click', async () => {
       chip.className = 'user-chip'; chip.href = '/dashboard.html'; chip.textContent = label;
       const logoutBtn = document.createElement('button');
       logoutBtn.className = 'btn btn-ghost'; logoutBtn.textContent = 'Logout'; logoutBtn.style.flex = '0 0 auto';
-      logoutBtn.addEventListener('click', async () => { await slxFetch('/api/auth/logout', { method: 'POST' }); location.reload(); });
+      logoutBtn.addEventListener('click', async () => { await doLogout(); });
       mobileActions.appendChild(chip); mobileActions.appendChild(logoutBtn);
     }
   } catch {}

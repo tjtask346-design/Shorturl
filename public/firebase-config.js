@@ -9,7 +9,7 @@ const firebaseConfig = {
   authDomain:        "sh0rtlinx.firebaseapp.com",
   projectId:         "sh0rtlinx",
   storageBucket:     "sh0rtlinx.firebasestorage.app",
-  messagingSenderId: "475675072207"
+  messagingSenderId: "475675072207",
   appId:             "1:475675072207:web:0fce03a64b51ffa86349ba"
 };
 

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#10131D" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#10131D" />
 <title>Sign up — ShortLinx</title>
 <link rel="icon" type="image/png" href="/aimlinx.png" />
 <link rel="apple-touch-icon" href="/aimlinx.png" />
@@ -9,14 +11,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/style.css" />
-
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<header class="nav-wrap"><nav class="nav">
+  <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="ShortLinx" /></span><span class="brand-name">ShortLinx</span></a>
+</nav></header>
+<main class="auth-main">
+  <div class="auth-card clay-card">
+    <h1>Create your account</h1>
+    <p class="auth-sub">Join ShortLinx — free forever</p>
+    <form id="auth-form" novalidate>
+      <div class="auth-field"><label for="name">Full Name</label><input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required /></div>
+      <div class="auth-field"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required /></div>
+      <div class="auth-field"><label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required />
+          <button type="button" class="eye-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
+            <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="auth-field"><label for="confirm">Confirm Password</label>
+        <div class="password-wrap">
+          <input type="password" id="confirm" name="confirm" placeholder="Repeat password" autocomplete="new-password" required />
+          <button type="button" class="eye-toggle" data-target="confirm" aria-label="Show password" aria-pressed="false">
+            <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="auth-error" id="auth-error" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg auth-submit" id="submitBtn"><span class="btn-label">Sign Up</span><span class="btn-spinner" aria-hidden="true"></span></button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
+  </div>
+</main>
 <script type="module">
   import { auth } from '/firebase-config.js';
   import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification, onAuthStateChanged }
     from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-
   onAuthStateChanged(auth, (u) => { if (u) location.href = '/dashboard.html'; });
-
   document.querySelectorAll('.eye-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const t = document.getElementById(btn.dataset.target); if (!t) return;
@@ -26,52 +62,30 @@
       btn.setAttribute('aria-pressed', String(show)); t.focus();
     });
   });
-
   const form = document.getElementById('auth-form');
   const errorEl = document.getElementById('auth-error');
   const submitBtn = document.getElementById('submitBtn');
-
   function mapErr(code) {
-    const m = {
-      'auth/email-already-in-use': 'This email is already registered',
-      'auth/invalid-email': 'Invalid email address',
-      'auth/weak-password': 'Password is too weak (min 8 chars)',
-      'auth/operation-not-allowed': 'Email signup is disabled in Firebase',
-      'auth/network-request-failed': 'Network error. Check your connection.',
-    };
+    const m = { 'auth/email-already-in-use': 'This email is already registered', 'auth/invalid-email': 'Invalid email address', 'auth/weak-password': 'Password is too weak (min 8 chars)', 'auth/operation-not-allowed': 'Email signup is disabled in Firebase', 'auth/network-request-failed': 'Network error. Check your connection.' };
     return m[code] || ('Signup failed: ' + code);
   }
-
   form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorEl.textContent = '';
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const password = form.password.value;
-    const confirm = form.confirm.value;
-
+    e.preventDefault(); errorEl.textContent = '';
+    const name = form.name.value.trim(), email = form.email.value.trim(), password = form.password.value, confirm = form.confirm.value;
     if (!name || !email || !password || !confirm) return errorEl.textContent = 'Please fill in all fields';
     if (name.length < 2) return errorEl.textContent = 'Name must be at least 2 characters';
     if (password !== confirm) return errorEl.textContent = 'Passwords do not match';
     if (password.length < 8) return errorEl.textContent = 'Password must be at least 8 characters';
-
-    submitBtn.disabled = true;
-    submitBtn.classList.add('loading');
+    submitBtn.disabled = true; submitBtn.classList.add('loading');
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
       try { await sendEmailVerification(cred.user); } catch {}
-      const idToken = await cred.user.getIdToken();
-      localStorage.setItem('slx_idToken', idToken);
+      localStorage.setItem('slx_idToken', await cred.user.getIdToken());
       location.href = '/dashboard.html';
-    } catch (err) {
-      errorEl.textContent = mapErr(err.code);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.classList.remove('loading');
-    }
+    } catch (err) { errorEl.textContent = mapErr(err.code); }
+    finally { submitBtn.disabled = false; submitBtn.classList.remove('loading'); }
   });
 </script>
-
 </body>
 </html>
