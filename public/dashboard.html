@@ -202,7 +202,7 @@
         <div class="link-row-meta">
           <div class="link-clicks"><span class="stat-label">Clicks</span><strong>${l.clicks}</strong></div>
           <div class="link-date"><span class="stat-label">Created</span><span>${new Date(l.createdAt).toLocaleDateString()}</span></div>
-          <div><span class="stat-label">Status</span> <span class="badge-status ${l.isActive ? 'active' : 'disabled'}">${l.isActive ? 'Active' : 'Disabled'}</span></div>
+          <div><span class="stat-label">Status</span> <span class="badge-status ${l.isActive ? 'active' : 'disabled'}">${l.isActive ? 'Active' : 'Disabled'}</span>${l.storageProvider === 'firestore' ? ' <span class="badge-status" style="background:rgba(255,193,7,.15);color:#FFC107" title="This link is stored in Firestore (MongoDB was unavailable when created). Migration runs every 5 minutes.">Firestore</span>' : ''}</div>
         </div>
         <div class="link-row-actions">
           <button class="btn btn-ghost btn-sm copy-btn" data-url="${l.shortUrl}">Copy</button>

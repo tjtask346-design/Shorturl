@@ -8,6 +8,8 @@ import { config } from './config.js';
 import { generalLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { pingDb, getConnectionState, closeDb } from './db.js';
+import { pingFirestore, getFirestoreState } from './firestore.js';
+import { getMongoStorageMb, isOverStorageThreshold } from './utils/storageFallback.js';
 import authRoutes from './routes/auth.js';
 import linksRoutes from './routes/links.js';
 import userRoutes from './routes/user.js';
@@ -44,10 +46,47 @@ app.use(mongoSanitize());
 app.use(hpp());
 
 // Health
-app.get('/health', (req, res) => res.json({ ok: true, ts: Date.now(), ...getConnectionState() }));
+app.get('/health', (req, res) => res.json({ ok: true, ts: Date.now(), ...getConnectionState(), firestore: getFirestoreState() }));
 app.get('/health/db', async (req, res) => {
   const result = await pingDb();
   res.status(result.ok ? 200 : 503).json(result);
+});
+
+app.get('/health/firestore', async (req, res) => {
+  const result = await pingFirestore();
+  res.status(result.ok ? 200 : 503).json(result);
+});
+
+app.get('/health/storage', async (req, res) => {
+  const [mongoMb, overThreshold] = await Promise.all([
+    getMongoStorageMb(),
+    isOverStorageThreshold(),
+  ]);
+  res.json({
+    mongodbMb: mongoMb,
+    overThreshold,
+    thresholdMb: parseInt(process.env.MONGODB_STORAGE_THRESHOLD_MB) || 400,
+  });
+});
+
+// Manual migration trigger — cron calls this every 5 min
+// Protected by ADMIN_MIGRATE_TOKEN env var
+app.post('/api/admin/migrate-firestore', async (req, res) => {
+  const token = req.headers['x-migrate-token'];
+  if (!process.env.ADMIN_MIGRATE_TOKEN || token !== process.env.ADMIN_MIGRATE_TOKEN) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  try {
+    const { execFile } = await import('child_process');
+    const path = await import('path');
+    const scriptPath = path.resolve(process.cwd(), 'scripts/migrate-firestore-to-mongo.js');
+    execFile('node', [scriptPath, '--apply'], { timeout: 60000, env: process.env }, (err, stdout, stderr) => {
+      if (err) return res.status(500).json({ error: err.message, stderr });
+      res.json({ ok: true, output: stdout, stderr });
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.use('/api', generalLimiter);

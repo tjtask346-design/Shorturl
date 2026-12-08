@@ -4,6 +4,7 @@ import { getDb } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { aliasCheckLimiter } from '../middleware/rateLimit.js';
 import { validateAlias } from '../utils/aliasValidation.js';
+import { getFirestore } from '../firestore.js';
 import { config } from '../config.js';
 
 const router = Router();
@@ -17,18 +18,43 @@ router.get('/check/:alias', aliasCheckLimiter, async (req, res, next) => {
     const v = validateAlias(alias);
     if (!v.ok) return res.json({ available: false, reason: v.reason });
 
-    const db = await getDb();
-    const a = await db.collection('aliases').findOne({ alias });
-    if (!a) return res.json({ available: true });
+    const now = new Date();
 
-    if (a.status === 'reserved') return res.json({ available: false, reason: 'taken' });
-    if (a.status === 'released') {
-      if (!a.cooldownUntil || new Date(a.cooldownUntil) <= new Date()) {
-        return res.json({ available: true });
-      }
-      return res.json({ available: false, reason: 'cooldown', cooldownUntil: a.cooldownUntil });
+    // Check MongoDB first (authoritative when reachable)
+    let mongoHit = null;
+    try {
+      const db = await getDb();
+      mongoHit = await db.collection('aliases').findOne({ alias });
+    } catch (err) {
+      // MongoDB down — fall through to Firestore
     }
-    return res.json({ available: false, reason: 'unknown' });
+
+    if (mongoHit) {
+      if (mongoHit.status === 'reserved') return res.json({ available: false, reason: 'taken' });
+      if (mongoHit.status === 'released') {
+        if (!mongoHit.cooldownUntil || new Date(mongoHit.cooldownUntil) <= now) return res.json({ available: true });
+        return res.json({ available: false, reason: 'cooldown', cooldownUntil: mongoHit.cooldownUntil });
+      }
+      return res.json({ available: false, reason: 'unknown' });
+    }
+
+    // Also check Firestore (catches fallback-only reservations)
+    try {
+      const fs = getFirestore();
+      const snap = await fs.collection('aliases').doc(alias).get();
+      if (snap.exists) {
+        const data = snap.data();
+        if (data.status === 'reserved') return res.json({ available: false, reason: 'taken' });
+        if (data.status === 'released') {
+          if (!data.cooldownUntil || new Date(data.cooldownUntil) <= now) return res.json({ available: true });
+          return res.json({ available: false, reason: 'cooldown', cooldownUntil: data.cooldownUntil });
+        }
+      }
+    } catch (err) {
+      // Firestore down too — best guess: available (MongoDB didn't have it)
+    }
+
+    return res.json({ available: true });
   } catch (e) { next(e); }
 });
 

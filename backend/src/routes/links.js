@@ -6,6 +6,7 @@ import { getDb } from '../db.js';
 import { requireAuth, optionalAuth } from '../middleware/auth.js';
 import { createLimiter } from '../middleware/rateLimit.js';
 import { validatePublicUrl } from '../utils/urlValidator.js';
+import { createLinkWithFallback, deleteFirestoreMirror } from '../utils/storageFallback.js';
 import { config } from '../config.js';
 
 const router = Router();
@@ -77,51 +78,32 @@ router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
     let code;
     if (parsed.data.customAlias) {
       const alias = parsed.data.customAlias;
-      const av = validateAlias(alias); if (!av.ok) return res.status(400).json({ error: av.reason === 'reserved_word' ? 'Alias reserved' : 'Invalid alias' });
+      const av = validateAlias(alias);
+      if (!av.ok) return res.status(400).json({ error: av.reason === 'reserved_word' ? 'Alias reserved' : 'Invalid alias' });
       code = alias;
     } else {
-      // fallback auto-gen (only if user didn't pick one)
+      // Fallback auto-gen
       do { code = nanoid(8).toLowerCase().replace(/[^a-z0-9]/g, ''); }
       while (code.length < 8 || await db.collection('links').findOne({ code }));
     }
 
-    // Insert link first
-    let linkId;
-    try {
-      const ins = await db.collection('links').insertOne({
-        code,
-        url: v.url,
-        userId: req.user?.userId || null,
-        customAlias: parsed.data.customAlias || null,
-        clicks: 0,
-        isActive: true,
-        storageProvider: 'mongodb',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-      linkId = ins.insertedId;
-    } catch (err) {
-      if (err.code === 11000) return res.status(409).json({ error: 'This alias is already taken. Please choose another one.' });
-      throw err;
-    }
+    const result = await createLinkWithFallback({
+      code,
+      url: v.url,
+      userId: req.user?.userId || null,
+      ownerUid,
+      customAlias: parsed.data.customAlias || null,
+    });
 
-    // Register alias ownership
-    if (ownerUid) {
-      try {
-        await claimAlias(db, { alias: code, ownerUid, linkId });
-      } catch (err) {
-        if (err.code === 11000 || err.code === 'ALIAS_TAKEN') {
-          await db.collection('links').deleteOne({ _id: linkId });
-          return res.status(409).json({ error: 'This alias is already taken. Please choose another one.' });
-        }
-        throw err;
-      }
+    if (!result.ok) {
+      return res.status(result.status || 500).json({ error: result.error });
     }
 
     res.status(201).json({
       shortUrl: `${config.frontendUrl}/${code}`,
       code,
       isActive: true,
+      provider: result.provider, // helpful for debugging
     });
   } catch (e) { next(e); }
 });
@@ -272,6 +254,8 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
 
     await db.collection('clickEvents').deleteMany({ linkId: _id });
     await db.collection('links').deleteOne({ _id });
+    // Mirror deletion to Firestore
+    deleteFirestoreMirror(l.code).catch(() => {});
 
     // Do NOT delete alias row — preserve history, mark as released
     const al = await db.collection('aliases').findOne({ alias: l.code, ownerUid: req.user.firebaseUid });
