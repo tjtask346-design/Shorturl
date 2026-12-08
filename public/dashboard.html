@@ -44,6 +44,7 @@
     <button class="chip active" data-tab="links">My Links</button>
     <button class="chip" data-tab="account">Account</button>
     <button class="chip" data-tab="aliases">Aliases</button>
+    <button class="chip" data-tab="transfers">Transfers <span id="transferCount" class="badge-count hidden">0</span></button>
   </div>
 
   <section class="tab-panel" id="tab-links">
@@ -92,6 +93,21 @@
         <span id="aliasPageInfo">Page 1 / 1</span>
         <button class="btn btn-ghost" id="aliasNextPage">Next →</button>
       </div>
+    </div>
+  </section>
+
+  <section class="tab-panel hidden" id="tab-transfers">
+    <div class="dash-card clay-card">
+      <div class="dash-head"><div class="dash-title">Incoming Transfers</div><div class="dash-filter"><button class="chip" id="refreshTransfers">Refresh</button></div></div>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Aliases other users want to transfer to you. Accept to become the new owner.</p>
+      <div id="incomingEmpty" class="empty-state hidden"><p>No incoming transfers.</p></div>
+      <div class="link-list" id="incomingList"></div>
+    </div>
+    <div class="dash-card clay-card" style="margin-top:20px">
+      <div class="dash-head"><div class="dash-title">Outgoing Transfers</div></div>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Transfers you initiated. Cancel any pending transfer below.</p>
+      <div id="outgoingEmpty" class="empty-state hidden"><p>No outgoing transfers.</p></div>
+      <div class="link-list" id="outgoingList"></div>
     </div>
   </section>
 </main>
@@ -287,6 +303,9 @@
         </div>
         <div class="link-row-actions">
           <button class="btn btn-ghost btn-sm alias-detail-btn" data-alias="${a.alias}">View History</button>
+          ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="btn btn-ghost btn-sm alias-release-btn" data-alias="${a.alias}">Release</button>` : ''}
+          ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="btn btn-ghost btn-sm alias-transfer-btn" data-alias="${a.alias}">Transfer</button>` : ''}
+          ${a.hasPendingTransfer ? `<span class="badge-status disabled" title="To: ${a.pendingTransferToEmail}">Transfer pending</span>` : ''}
         </div>
       </div>`).join('');
     aliasPagEl.classList.remove('hidden');
@@ -301,6 +320,33 @@
         alert(`Alias: ${d.alias}\nStatus: ${d.status}\n\nHistory:\n${lines}`);
       } catch (e) { toast(e.message, 'error'); }
     }));
+
+    aliasListEl.querySelectorAll('.alias-release-btn').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm(`Release "${b.dataset.alias}"?\n\nThe link will be disabled immediately.\nAfter a 7-day cooldown, ANYONE can claim this alias.`)) return;
+      try {
+        const r = await slxFetch(`/api/aliases/${b.dataset.alias}/release`, { method: 'POST' });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        toast('Alias released — 7-day cooldown started');
+        loadAliases();
+      } catch (e) { toast(e.message, 'error'); }
+    }));
+
+    aliasListEl.querySelectorAll('.alias-transfer-btn').forEach(b => b.addEventListener('click', async () => {
+      const email = prompt(`Transfer "${b.dataset.alias}" to which email?\n\nRecipient must have signed up already. They have 7 days to accept.`);
+      if (!email) return;
+      try {
+        const r = await slxFetch(`/api/aliases/${b.dataset.alias}/transfer`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ toEmail: email.trim() }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        toast('Transfer initiated — waiting for recipient');
+        loadAliases();
+      } catch (e) { toast(e.message, 'error'); }
+    }));
   }
 
   document.getElementById('refreshAliases')?.addEventListener('click', () => { loadAliases(); toast('Refreshed'); });
@@ -313,6 +359,107 @@
       if (chip.dataset.tab === 'aliases') loadAliases();
     });
   });
+
+  
+  // Transfers tab
+  async function loadTransfers() {
+    try {
+      const [incR, outR] = await Promise.all([
+        slxFetch('/api/transfers/incoming'),
+        slxFetch('/api/transfers/outgoing'),
+      ]);
+      const inc = await incR.json();
+      const out = await outR.json();
+
+      const inList = document.getElementById('incomingList');
+      const inEmpty = document.getElementById('incomingEmpty');
+      const outList = document.getElementById('outgoingList');
+      const outEmpty = document.getElementById('outgoingEmpty');
+      const countBadge = document.getElementById('transferCount');
+
+      if (inc.total === 0) { inList.innerHTML = ''; inEmpty.classList.remove('hidden'); }
+      else {
+        inEmpty.classList.add('hidden');
+        inList.innerHTML = inc.transfers.map(t => `
+          <div class="link-row clay-card">
+            <div class="link-row-main">
+              <div class="link-row-url"><strong>${t.alias}</strong> from ${escapeHtml(t.fromName || t.fromEmail)}</div>
+              <a class="link-row-short" href="${t.shortUrl}" target="_blank" rel="noopener">${t.shortUrl}</a>
+            </div>
+            <div class="link-row-meta">
+              <div><span class="stat-label">Expires</span> <span>${new Date(t.expiresAt).toLocaleString()}</span></div>
+            </div>
+            <div class="link-row-actions">
+              <button class="btn btn-primary btn-sm accept-btn" data-alias="${t.alias}">Accept</button>
+              <button class="btn btn-ghost btn-sm reject-btn" data-alias="${t.alias}">Reject</button>
+            </div>
+          </div>`).join('');
+      }
+
+      if (out.total === 0) { outList.innerHTML = ''; outEmpty.classList.remove('hidden'); }
+      else {
+        outEmpty.classList.add('hidden');
+        outList.innerHTML = out.transfers.map(t => `
+          <div class="link-row clay-card">
+            <div class="link-row-main">
+              <div class="link-row-url"><strong>${t.alias}</strong> → ${escapeHtml(t.toName || t.toEmail)}</div>
+            </div>
+            <div class="link-row-meta">
+              <div><span class="stat-label">Expires</span> <span>${new Date(t.expiresAt).toLocaleString()}</span></div>
+            </div>
+            <div class="link-row-actions">
+              <button class="btn btn-ghost btn-sm cancel-btn" data-alias="${t.alias}">Cancel</button>
+            </div>
+          </div>`).join('');
+      }
+
+      if (inc.total > 0) { countBadge.textContent = inc.total; countBadge.classList.remove('hidden'); }
+      else { countBadge.classList.add('hidden'); }
+
+      inList.querySelectorAll('.accept-btn').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm(`Accept transfer of "${b.dataset.alias}"?\n\nYou will become the new owner.`)) return;
+        try {
+          const r = await slxFetch(`/api/transfers/${b.dataset.alias}/accept`, { method: 'POST' });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'Failed');
+          toast('Transfer accepted');
+          loadTransfers(); loadAliases(); loadLinks();
+        } catch (e) { toast(e.message, 'error'); }
+      }));
+
+      inList.querySelectorAll('.reject-btn').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm(`Reject transfer of "${b.dataset.alias}"?`)) return;
+        try {
+          const r = await slxFetch(`/api/transfers/${b.dataset.alias}/reject`, { method: 'POST' });
+          if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'Failed'); }
+          toast('Transfer rejected');
+          loadTransfers();
+        } catch (e) { toast(e.message, 'error'); }
+      }));
+
+      outList.querySelectorAll('.cancel-btn').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm(`Cancel outgoing transfer of "${b.dataset.alias}"?`)) return;
+        try {
+          const r = await slxFetch(`/api/aliases/${b.dataset.alias}/transfer/cancel`, { method: 'POST' });
+          if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'Failed'); }
+          toast('Transfer cancelled');
+          loadTransfers(); loadAliases();
+        } catch (e) { toast(e.message, 'error'); }
+      }));
+    } catch { toast('Failed to load transfers', 'error'); }
+  }
+
+  document.getElementById('refreshTransfers')?.addEventListener('click', () => { loadTransfers(); toast('Refreshed'); });
+
+  // Load transfers on tab click + badge preload
+  document.querySelectorAll('.dash-tabs .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (chip.dataset.tab === 'transfers') loadTransfers();
+    });
+  });
+
+  // Load transfer count on dashboard entry (for badge)
+  setTimeout(() => loadTransfers(), 500);
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 })();

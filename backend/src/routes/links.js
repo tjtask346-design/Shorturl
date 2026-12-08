@@ -24,18 +24,40 @@ const CreateSchema = z.object({
 // ─── helpers ──────────────────────────────────────────────────
 async function claimAlias(db, { alias, ownerUid, linkId, reason = 'claimed' }) {
   const now = new Date();
-  await db.collection('aliases').insertOne({
-    alias,
-    ownerUid,
-    status: 'reserved',
-    linkId,
-    history: [{ ownerUid, from: now, to: null, reason }],
-    createdAt: now,
-    updatedAt: now,
-    releasedAt: null,
-    cooldownUntil: null,
-    pendingTransfer: null,
-  });
+  // 1) Try to reuse a released alias whose cooldown has expired
+  const reused = await db.collection('aliases').findOneAndUpdate(
+    {
+      alias,
+      status: 'released',
+      $or: [{ cooldownUntil: null }, { cooldownUntil: { $lte: now } }],
+    },
+    {
+      $set: {
+        ownerUid, status: 'reserved', linkId,
+        updatedAt: now, releasedAt: null, cooldownUntil: null, pendingTransfer: null,
+      },
+      $push: { history: { ownerUid, from: now, to: null, reason } },
+    },
+    { returnDocument: 'after' }
+  );
+  if (reused) return reused;
+
+  // 2) Fresh insert
+  try {
+    await db.collection('aliases').insertOne({
+      alias, ownerUid, status: 'reserved', linkId,
+      history: [{ ownerUid, from: now, to: null, reason }],
+      createdAt: now, updatedAt: now,
+      releasedAt: null, cooldownUntil: null, pendingTransfer: null,
+    });
+    return null;
+  } catch (err) {
+    if (err.code === 11000) {
+      // Reserved by someone else, or released but cooldown not yet expired
+      throw Object.assign(new Error('ALIAS_TAKEN'), { code: 'ALIAS_TAKEN' });
+    }
+    throw err;
+  }
 }
 
 async function pushHistory(db, alias, entry) {
@@ -93,8 +115,7 @@ router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
       try {
         await claimAlias(db, { alias: code, ownerUid, linkId });
       } catch (err) {
-        // Rollback link if alias claim failed (e.g. concurrent race)
-        if (err.code === 11000) {
+        if (err.code === 11000 || err.code === 'ALIAS_TAKEN') {
           await db.collection('links').deleteOne({ _id: linkId });
           return res.status(409).json({ error: 'This alias is already taken. Please choose another one.' });
         }
@@ -236,7 +257,12 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
       );
     }
     try { await claimAlias(db, { alias: customAlias, ownerUid: req.user.firebaseUid, linkId: _id, reason: 'renamed' }); }
-    catch (err) { if (err.code !== 11000) throw err; }
+    catch (err) {
+      if (err.code === 11000 || err.code === 'ALIAS_TAKEN') {
+        return res.status(409).json({ error: 'This alias is already taken. Please choose another one.' });
+      }
+      throw err;
+    }
 
     res.json({ ok: true, code: customAlias });
   } catch (e) { next(e); }
