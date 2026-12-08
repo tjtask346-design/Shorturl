@@ -93,11 +93,12 @@
         <button type="submit" class="btn btn-primary btn-lg" id="shortenBtn"><span class="btn-label">Shorten</span><span class="btn-spinner" aria-hidden="true"></span></button>
       </form>
       <div class="alias-row">
-        <label for="customAlias" class="alias-label">Custom alias (optional)</label>
+        <label for="customAlias" class="alias-label">Custom alias (3–40 chars: lowercase a-z, 0-9, -)</label>
         <div class="alias-input-wrap">
           <span class="alias-prefix">/</span>
-          <input type="text" id="customAlias" placeholder="my-custom-link" autocomplete="off" maxlength="24" />
+          <input type="text" id="customAlias" placeholder="my-custom-link" autocomplete="off" maxlength="40" pattern="[a-z0-9-]{3,40}" />
         </div>
+        <p id="alias-hint" class="form-hint" role="status" aria-live="polite"></p>
       </div>
       <p class="form-hint" id="form-hint" role="status" aria-live="polite"></p>
       <div class="result-card clay-card hidden" id="result" aria-live="polite">

@@ -2,11 +2,35 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { getDb } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { aliasCheckLimiter } from '../middleware/rateLimit.js';
+import { validateAlias } from '../utils/aliasValidation.js';
 import { config } from '../config.js';
 
 const router = Router();
 const COOLDOWN_DAYS = 7;
 const TRANSFER_EXPIRY_DAYS = 7;
+
+// PUBLIC — check alias availability (typing-time feedback)
+router.get('/check/:alias', aliasCheckLimiter, async (req, res, next) => {
+  try {
+    const alias = String(req.params.alias || '').toLowerCase();
+    const v = validateAlias(alias);
+    if (!v.ok) return res.json({ available: false, reason: v.reason });
+
+    const db = await getDb();
+    const a = await db.collection('aliases').findOne({ alias });
+    if (!a) return res.json({ available: true });
+
+    if (a.status === 'reserved') return res.json({ available: false, reason: 'taken' });
+    if (a.status === 'released') {
+      if (!a.cooldownUntil || new Date(a.cooldownUntil) <= new Date()) {
+        return res.json({ available: true });
+      }
+      return res.json({ available: false, reason: 'cooldown', cooldownUntil: a.cooldownUntil });
+    }
+    return res.json({ available: false, reason: 'unknown' });
+  } catch (e) { next(e); }
+});
 
 // List all aliases owned by current user
 router.get('/', requireAuth, async (req, res, next) => {

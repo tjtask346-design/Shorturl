@@ -9,12 +9,7 @@ import { validatePublicUrl } from '../utils/urlValidator.js';
 import { config } from '../config.js';
 
 const router = Router();
-const RESERVED = new Set([
-  'api','login','signup','register','dashboard','settings','auth','support','help',
-  'about','faq','contact','analytics','link','privacy','terms','admin','static',
-  '_next','_vercel','health','aliases','me','account'
-]);
-const ALIAS_RE = /^[a-z0-9-]{3,40}$/;
+import { ALIAS_RE, RESERVED, validateAlias } from '../utils/aliasValidation.js';
 
 const CreateSchema = z.object({
   url: z.string().trim().max(2048),
@@ -82,7 +77,7 @@ router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
     let code;
     if (parsed.data.customAlias) {
       const alias = parsed.data.customAlias;
-      if (RESERVED.has(alias)) return res.status(400).json({ error: 'Alias reserved' });
+      const av = validateAlias(alias); if (!av.ok) return res.status(400).json({ error: av.reason === 'reserved_word' ? 'Alias reserved' : 'Invalid alias' });
       code = alias;
     } else {
       // fallback auto-gen (only if user didn't pick one)
@@ -218,10 +213,8 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
     const { customAlias } = req.body || {};
-    if (!customAlias || !ALIAS_RE.test(customAlias)) {
-      return res.status(400).json({ error: 'Invalid alias (lowercase a-z, 0-9, -, 3-40 chars)' });
-    }
-    if (RESERVED.has(customAlias)) return res.status(400).json({ error: 'Alias reserved' });
+    const av = validateAlias(customAlias || '');
+    if (!av.ok) return res.status(400).json({ error: av.reason === 'reserved_word' ? 'Alias reserved' : 'Invalid alias (lowercase a-z, 0-9, -, 3-40 chars)' });
 
     const db = await getDb();
     const _id = new ObjectId(req.params.id);

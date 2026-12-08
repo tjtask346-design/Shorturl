@@ -88,7 +88,13 @@ if (form) {
     if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
     try { new URL(raw); } catch { return setHint("That doesn't look like a valid URL.", 'error'); }
     const body = { url: raw };
-    if (aliasInput && aliasInput.value.trim()) body.customAlias = aliasInput.value.trim();
+    if (aliasInput && aliasInput.value.trim()) {
+      const alias = aliasInput.value.trim().toLowerCase();
+      if (!/^[a-z0-9-]{3,40}$/.test(alias)) {
+        return setHint('Alias must be 3–40 chars: lowercase letters, numbers, hyphens', 'error');
+      }
+      body.customAlias = alias;
+    }
     setLoading(true);
     try {
       const res = await slxFetch('/api/links/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -120,6 +126,37 @@ if (shareBtn) shareBtn.addEventListener('click', async () => {
 });
 
 async function doLogout(){try{const {signOut}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');if(window.slxAuth)await signOut(window.slxAuth);}catch(e){}localStorage.removeItem('slx_idToken');location.reload();}
+
+
+// Live alias check (debounced)
+let aliasCheckTimer;
+if (aliasInput) {
+  aliasInput.addEventListener('input', () => {
+    clearTimeout(aliasCheckTimer);
+    const hint = document.getElementById('alias-hint');
+    if (!hint) return;
+    const alias = aliasInput.value.trim().toLowerCase();
+    if (!alias) { hint.textContent = ''; hint.className = 'form-hint'; return; }
+    if (!/^[a-z0-9-]{3,40}$/.test(alias)) {
+      hint.textContent = '3–40 chars: lowercase letters, numbers, hyphens only';
+      hint.className = 'form-hint error';
+      return;
+    }
+    hint.textContent = 'Checking…'; hint.className = 'form-hint';
+    aliasCheckTimer = setTimeout(async () => {
+      try {
+        const r = await slxFetch('/api/aliases/check/' + encodeURIComponent(alias));
+        const d = await r.json();
+        if (d.available) { hint.textContent = '✓ Available'; hint.className = 'form-hint success'; }
+        else if (d.reason === 'taken') { hint.textContent = '✗ Already taken — choose another'; hint.className = 'form-hint error'; }
+        else if (d.reason === 'cooldown') { hint.textContent = '✗ Released — available ' + new Date(d.cooldownUntil).toLocaleDateString(); hint.className = 'form-hint error'; }
+        else if (d.reason === 'reserved_word') { hint.textContent = '✗ Reserved word — choose another'; hint.className = 'form-hint error'; }
+        else if (d.reason === 'invalid') { hint.textContent = '✗ Invalid format'; hint.className = 'form-hint error'; }
+        else { hint.textContent = ''; hint.className = 'form-hint'; }
+      } catch { hint.textContent = ''; hint.className = 'form-hint'; }
+    }, 400);
+  });
+}
 
 // Auth nav state
 (async () => {
