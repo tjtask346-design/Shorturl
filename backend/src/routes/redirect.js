@@ -7,12 +7,15 @@ const router = Router();
 router.get('/:code', async (req, res, next) => {
   try {
     const { code } = req.params;
-    if (!/^[a-zA-Z0-9_-]{1,32}$/.test(code)) return res.status(400).send('Bad code');
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(code)) return res.status(400).send('Bad code');
     const db = await getDb();
     const link = await db.collection('links').findOne({ code });
     if (!link) return res.status(404).send('Not found');
 
-    // Re-validate target (defense-in-depth against direct DB tampering)
+    // Disabled link → 404 (do not redirect)
+    if (link.isActive === false) return res.status(404).send('Not found');
+
+    // Re-validate target (defense-in-depth)
     let target;
     try { target = new URL(link.url); }
     catch { return res.status(500).send('Invalid target'); }

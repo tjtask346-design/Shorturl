@@ -11,6 +11,7 @@ import { pingDb, getConnectionState, closeDb } from './db.js';
 import authRoutes from './routes/auth.js';
 import linksRoutes from './routes/links.js';
 import userRoutes from './routes/user.js';
+import aliasRoutes from './routes/alias.js';
 import redirectRoutes from './routes/redirect.js';
 
 const app = express();
@@ -52,6 +53,7 @@ app.use('/api', generalLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/links', linksRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/aliases', aliasRoutes);
 app.use('/', redirectRoutes);
 
 app.use(notFound);
