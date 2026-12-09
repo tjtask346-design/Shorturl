@@ -1,0 +1,11 @@
+{
+  "name": "shortlinx",
+  "version": "1.0.0",
+  "description": "CLI for ShortLinx URL shortener",
+  "type": "module",
+  "bin": { "shortlinx": "./bin/shortlinx.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "commander": "^12.0.0" },
+  "keywords": ["shortlinx", "url-shortener", "cli"],
+  "license": "MIT"
+}

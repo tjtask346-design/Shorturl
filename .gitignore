@@ -6,3 +6,7 @@ node_modules/
 .DS_Store
 package.json.old
 *.bak
+
+# CLI
+cli/node_modules/
+cli/.npm/
