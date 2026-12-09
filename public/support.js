@@ -11,29 +11,33 @@
   // ⚠️  Verify the labels — see note in script output
   const PAYMENTS = [
     {
-      id: 'btc',
-      label: 'Bitcoin',
-      symbol: '₿',
-      color: '#F7931A',
+      id: 'doge',
+      label: 'Dogecoin',
+      network: 'DOGE',
+      symbol: 'Ð',
+      color: '#C2A633',
       address: 'DHeXzW7hQpWPuUYdQxGiRMDvGHpeRMRSB2',
     },
     {
-      id: 'eth',
-      label: 'Ethereum',
-      symbol: 'Ξ',
-      color: '#627EEA',
+      id: 'bsc',
+      label: 'BSC (USDT)',
+      network: 'BEP-20',
+      symbol: '◈',
+      color: '#F0B90B',
       address: '0x889b1e2576f28783813995129f24d48dd0ac31cc',
     },
     {
-      id: 'trx',
-      label: 'Tron',
-      symbol: '⟁',
-      color: '#EB0029',
+      id: 'ltc',
+      label: 'Litecoin',
+      network: 'LTC',
+      symbol: 'Ł',
+      color: '#A6A9AA',
       address: 'LYJtJB6Ls8Mhsfu5vnnVXYz7hhQCfMbb63',
     },
     {
       id: 'binance',
       label: 'Binance UID',
+      network: 'Binance Pay / P2P',
       symbol: '◈',
       color: '#F0B90B',
       address: '968847742',
@@ -108,7 +112,10 @@
       <div class="pay-card">
         <div class="pay-card-head">
           <span class="pay-icon" style="color:${p.color}" aria-hidden="true">${p.symbol}</span>
-          <span class="pay-label">${p.label}</span>
+          <div class="pay-labels">
+            <span class="pay-label">${p.label}</span>
+            <span class="pay-network">${p.network}</span>
+          </div>
         </div>
         ${!p.noQR ? `
           <div class="pay-qr">
@@ -133,7 +140,7 @@
         </div>
         <div class="support-modal-grid">${cards}</div>
         <div class="support-modal-foot">
-          <p>⚠️ Double-check the address and chain before sending. Crypto transfers are irreversible.</p>
+          <p>⚠️ Only send the matching coin on the correct network — e.g. USDT on BSC (BEP-20), not Ethereum or Tron. Wrong-chain transfers are unrecoverable.</p>
           <p>❤ Thank you for supporting ShortLinx!</p>
         </div>
       </div>

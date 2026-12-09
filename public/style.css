@@ -727,3 +727,18 @@ section{padding:80px 24px}
   .pay-address{font-size:.7rem;padding:7px 9px}
   .support-modal-close{width:32px;height:32px;font-size:1.1rem;top:10px;right:10px}
 }
+
+/* Payment network badge */
+.pay-labels{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:1px;
+  line-height:1.2;
+}
+.pay-network{
+  font-size:.62rem;
+  color:var(--muted);
+  font-weight:600;
+  letter-spacing:.02em;
+}
