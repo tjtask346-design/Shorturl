@@ -1,0 +1,340 @@
+/* ═══════════════════════════════════════════════════
+   ShortLinx — Mobile Enhancements (≤768px)
+   Mobile-first overrides for all pages
+   ═══════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* ─── Global guards ─── */
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Prevent iOS auto-zoom on input focus */
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="url"], input[type="search"], textarea, select {
+    font-size: 16px !important;
+  }
+  /* Touch target minimum */
+  .btn, button, a.btn, .mini-btn {
+    min-height: 44px;
+  }
+
+  /* ─── NAV ─── */
+  .nav-wrap {
+    padding: 10px 14px !important;
+  }
+  .nav {
+    gap: 10px !important;
+  }
+  .nav-links {
+    display: none !important;
+  }
+  .nav-actions .btn {
+    padding: 8px 14px !important;
+    font-size: 0.82rem !important;
+  }
+  .brand-name {
+    font-size: 1rem !important;
+  }
+  .brand-mark {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .hamburger {
+    display: flex !important;
+  }
+  .mobile-menu {
+    left: 12px !important;
+    right: 12px !important;
+    top: calc(100% + 6px) !important;
+    border-radius: 20px !important;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .mobile-actions .btn {
+    min-height: 42px;
+    font-size: 0.85rem;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 36px 16px 48px !important;
+  }
+  .hero-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 32px !important;
+  }
+  .hero-title {
+    font-size: 2rem !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .hero-desc {
+    font-size: 0.95rem !important;
+    margin-top: 14px !important;
+    max-width: 100% !important;
+  }
+  .hero-ctas {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin-top: 22px !important;
+  }
+  .hero-ctas .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 14px 20px !important;
+  }
+  .hero-trust {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 28px !important;
+    padding-top: 22px !important;
+    border-top: 1px solid var(--border);
+  }
+  .trust-stats strong {
+    font-size: 1.15rem !important;
+  }
+  .trust-stats span {
+    font-size: 0.68rem !important;
+  }
+  .hero-visual {
+    transform: scale(0.85);
+    margin-top: -16px;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 48px 16px !important;
+  }
+  .section-head {
+    margin-bottom: 32px !important;
+    text-align: left !important;
+    max-width: 100% !important;
+  }
+  .section-head h2 {
+    font-size: 1.6rem !important;
+    line-height: 1.2 !important;
+  }
+  .section-head p {
+    font-size: 0.92rem !important;
+  }
+
+  /* ─── SHORTENER ─── */
+  .shortener {
+    padding: 32px 16px !important;
+  }
+  .shortener-card {
+    padding: 22px 18px !important;
+    border-radius: 20px !important;
+  }
+  .shortener-head h2 {
+    font-size: 1.3rem !important;
+  }
+  .shortener-head p {
+    font-size: 0.88rem !important;
+  }
+  .shortener-form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+  }
+  .shortener-form .btn {
+    width: 100% !important;
+    padding: 14px !important;
+  }
+  .input-wrap input {
+    padding: 14px 14px 14px 44px !important;
+  }
+  .alias-row {
+    margin-top: 16px !important;
+  }
+
+  /* ─── FEATURES ─── */
+  .feature-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .feature-card {
+    padding: 22px 18px !important;
+    border-radius: 18px !important;
+  }
+  .feature-card h3 {
+    font-size: 1.05rem !important;
+  }
+  .feature-card p {
+    font-size: 0.88rem !important;
+    line-height: 1.6 !important;
+  }
+
+  /* ─── ANALYTICS PREVIEW ─── */
+  .dash-stats {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .stat {
+    padding: 14px 16px !important;
+  }
+  .stat-value {
+    font-size: 1.4rem !important;
+  }
+  .chart-wrap {
+    grid-template-columns: 32px 1fr !important;
+    height: 180px !important;
+    margin-top: 16px !important;
+  }
+  .chart-bars {
+    gap: 4px !important;
+  }
+  .chart-x {
+    font-size: 0.62rem !important;
+  }
+
+  /* ─── PROMO ─── */
+  .promo-card {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+    padding: 26px 20px !important;
+  }
+  .promo-copy h2 {
+    font-size: 1.5rem !important;
+  }
+  .promo-copy p {
+    font-size: 0.9rem !important;
+  }
+  .promo-visual {
+    display: none !important;
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    padding: 40px 16px 24px !important;
+  }
+  .footer-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 28px 20px !important;
+  }
+  .footer-brand {
+    grid-column: 1 / -1 !important;
+  }
+  .footer-brand p {
+    font-size: 0.85rem !important;
+    max-width: 100% !important;
+  }
+  .footer-col h4 {
+    font-size: 0.85rem !important;
+    margin-bottom: 10px !important;
+  }
+  .footer-col a {
+    font-size: 0.82rem !important;
+    padding: 4px 0 !important;
+    display: block;
+  }
+  .footer-bottom {
+    flex-direction: column !important;
+    gap: 8px !important;
+    text-align: center !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* ─── PAGE CONTENT (about/faq/privacy/terms/contact) ─── */
+  .page-main {
+    padding: 24px 14px 60px !important;
+  }
+  .page-content {
+    padding: 24px 20px !important;
+    border-radius: 20px !important;
+  }
+  .page-content h1 {
+    font-size: 1.6rem !important;
+    line-height: 1.2 !important;
+  }
+  .page-content h2 {
+    font-size: 1.2rem !important;
+    margin-top: 20px !important;
+  }
+  .page-content p, .page-content li {
+    font-size: 0.92rem !important;
+    line-height: 1.7 !important;
+  }
+  .page-content .lead {
+    font-size: 1rem !important;
+  }
+  .faq-item summary {
+    font-size: 0.95rem !important;
+    padding: 14px 0 !important;
+  }
+  .faq-item p {
+    font-size: 0.88rem !important;
+    padding: 8px 0 14px !important;
+  }
+
+  /* ─── AUTH ─── */
+  .auth-main {
+    padding: 24px 16px !important;
+  }
+  .auth-card {
+    padding: 28px 22px !important;
+    border-radius: 22px !important;
+  }
+  .auth-card h1 {
+    font-size: 1.4rem !important;
+  }
+  .auth-sub {
+    font-size: 0.88rem !important;
+  }
+  .auth-field input {
+    padding: 13px 14px !important;
+  }
+  .auth-submit {
+    padding: 14px !important;
+  }
+}
+
+/* ─── Very small phones (≤380px) ─── */
+@media (max-width: 380px) {
+  .hero-title {
+    font-size: 1.7rem !important;
+  }
+  .brand-name {
+    font-size: 0.92rem !important;
+  }
+  .nav-actions .btn {
+    padding: 7px 11px !important;
+    font-size: 0.76rem !important;
+  }
+  .stat-value {
+    font-size: 1.2rem !important;
+  }
+  .auth-card {
+    padding: 22px 16px !important;
+  }
+}
+
+/* ─── Landscape phones ─── */
+@media (max-width: 900px) and (orientation: landscape) {
+  .hero {
+    padding: 32px 24px !important;
+  }
+  .hero-grid {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 24px !important;
+  }
+  .hero-copy {
+    flex: 1.2;
+  }
+  .hero-visual {
+    flex: 1;
+    transform: scale(0.7);
+  }
+  section {
+    padding: 32px 24px !important;
+  }
+}
