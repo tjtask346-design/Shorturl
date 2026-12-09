@@ -486,3 +486,244 @@ section{padding:80px 24px}
 .badge-count{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;background:var(--accent);color:#0a1a10;font-size:.65rem;font-weight:800}
 .nav-badge{display:inline-block;margin-left:auto;padding:1px 7px;border-radius:99px;background:var(--accent);color:#0a1a10;font-size:.62rem;font-weight:800}
 .nav-badge.hidden{display:none}
+
+/* Payment network badge */
+.pay-labels{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:1px;
+  line-height:1.2;
+}
+.pay-network{
+  font-size:.62rem;
+  color:var(--muted);
+  font-weight:600;
+  letter-spacing:.02em;
+}
+
+/* ═══════════════════════════════════════════════════
+   Buy Me A Domain — support card + modal
+   ═══════════════════════════════════════════════════ */
+
+/* Footer support card */
+.support-card{
+  max-width:1240px;
+  margin:28px auto 22px;
+  padding:20px 26px;
+  background:linear-gradient(135deg, rgba(57,255,136,.07), rgba(0,223,165,.03));
+  border:1px solid rgba(57,255,136,.18);
+}
+.support-card-body{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.support-card-text strong{
+  display:block;
+  font-size:1.02rem;
+  margin-bottom:4px;
+  color:var(--text);
+}
+.support-card-text p{
+  font-size:.84rem;
+  color:var(--text-2);
+  margin:0;
+  line-height:1.5;
+}
+.support-cta{
+  flex-shrink:0;
+}
+
+/* Sidebar support button (dashboard) */
+.sidebar-support-btn{
+  width:100%;
+  padding:11px;
+  border-radius:12px;
+  border:1px solid rgba(57,255,136,.22);
+  background:rgba(57,255,136,.08);
+  color:var(--accent);
+  font-weight:700;
+  font-size:.82rem;
+  cursor:pointer;
+  margin-bottom:10px;
+  transition:background .15s, border-color .15s, transform .1s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.sidebar-support-btn:hover{background:rgba(57,255,136,.14);border-color:rgba(57,255,136,.35)}
+.sidebar-support-btn:active{transform:scale(.98)}
+
+/* Modal backdrop */
+.support-modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(10,13,22,.8);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:1000;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s, visibility .25s;
+}
+.support-modal-backdrop.show{opacity:1;visibility:visible}
+
+.support-modal{
+  width:min(760px, 100%);
+  max-height:calc(100vh - 32px);
+  overflow-y:auto;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:28px;
+  position:relative;
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05);
+  transform:translateY(24px) scale(.94);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.support-modal-backdrop.show .support-modal{transform:translateY(0) scale(1)}
+
+.support-modal-close{
+  position:absolute;
+  top:14px; right:14px;
+  width:34px; height:34px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text-2);
+  font-size:1.25rem;
+  line-height:1;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:color .15s, border-color .15s, background .15s;
+}
+.support-modal-close:hover{color:var(--accent);border-color:rgba(57,255,136,.35);background:rgba(57,255,136,.08)}
+
+.support-modal-head h2{
+  font-size:1.4rem;
+  margin:0 0 6px;
+  letter-spacing:-.01em;
+}
+.support-modal-head p{
+  font-size:.9rem;
+  color:var(--text-2);
+  margin:0 0 22px;
+  line-height:1.55;
+}
+
+.support-modal-grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:14px;
+}
+
+.pay-card{
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:10px;
+  transition:border-color .2s;
+}
+.pay-card:hover{border-color:rgba(57,255,136,.2)}
+
+.pay-card-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:700;
+  font-size:.88rem;
+  color:var(--text);
+}
+.pay-icon{font-size:1.35rem;font-weight:800;line-height:1}
+
+.pay-qr{
+  width:140px;height:140px;
+  background:#fff;
+  border-radius:10px;
+  padding:6px;
+  display:grid;
+  place-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.pay-qr img{width:100%;height:100%;border-radius:6px;display:block}
+
+.pay-address{
+  font-family:ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+  font-size:.68rem;
+  color:var(--text-2);
+  background:var(--card);
+  padding:8px 10px;
+  border-radius:8px;
+  word-break:break-all;
+  width:100%;
+  border:1px solid var(--border);
+  line-height:1.45;
+  cursor:text;
+  user-select:all;
+}
+
+.pay-copy{
+  border:1px solid rgba(57,255,136,.28);
+  background:rgba(57,255,136,.08);
+  color:var(--accent);
+  border-radius:8px;
+  padding:9px 14px;
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+  width:100%;
+  font-family:inherit;
+}
+.pay-copy:hover{background:rgba(57,255,136,.16)}
+.pay-copy.copied{background:rgba(57,255,136,.24);border-color:rgba(57,255,136,.5)}
+
+.support-modal-foot{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+}
+.support-modal-foot p{
+  font-size:.76rem;
+  color:var(--text-2);
+  margin:0 0 6px;
+  line-height:1.55;
+}
+.support-modal-foot p:last-child{
+  color:var(--accent);
+  margin-top:10px;
+  font-weight:600;
+  font-size:.85rem;
+}
+
+/* Mobile */
+@media(max-width:640px){
+  .support-card{padding:18px;margin:22px 12px 18px}
+  .support-card-body{flex-direction:column;align-items:stretch;text-align:center}
+  .support-card-text strong{font-size:.95rem}
+  .support-card-text p{font-size:.8rem}
+  .support-cta{width:100%;justify-content:center}
+
+  .support-modal{padding:20px 16px;border-radius:18px;max-height:calc(100vh - 20px)}
+  .support-modal-head h2{font-size:1.2rem}
+  .support-modal-head p{font-size:.82rem;margin-bottom:16px}
+  .support-modal-grid{grid-template-columns:1fr;gap:12px}
+  .pay-card{padding:14px;gap:9px}
+  .pay-qr{width:130px;height:130px}
+  .pay-address{font-size:.7rem;padding:7px 9px}
+  .support-modal-close{width:32px;height:32px;font-size:1.1rem;top:10px;right:10px}
+}
