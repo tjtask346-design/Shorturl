@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#10131D" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#10131D" />
 <title>Dashboard — ShortLinx</title>
 <link rel="icon" type="image/png" href="/aimlinx.png" />
 <link rel="apple-touch-icon" href="/aimlinx.png" />
@@ -9,128 +11,450 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/style.css" />
+<script src="/config.js"></script>
+<script src="/api-helper.js"></script>
 <script>(function(){try{var t=localStorage.getItem('aimlinx-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+<style>
+/* ─── Dashboard layout ─────────────────────────── */
+.app{display:flex;min-height:100vh;background:var(--bg)}
+
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:250px;background:var(--card);border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;z-index:50}
+.sidebar .brand{display:flex;align-items:center;gap:10px;padding:0 8px 28px;font-weight:800;font-size:1.1rem}
+.sidebar .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#39FF88,#00DFA5);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 12px -4px rgba(57,255,136,.5)}
+.sidebar .brand-mark img{width:100%;height:100%;object-fit:cover}
+.sidebar .nav-label{font-size:.62rem;letter-spacing:.12em;color:var(--muted);font-weight:800;padding:0 10px 10px;text-transform:uppercase}
+.side-nav{display:grid;gap:4px}
+.side-nav button{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;background:transparent;border:none;color:var(--text-2);text-align:left;font-size:.87rem;font-weight:600;transition:background .15s,color .15s;cursor:pointer;width:100%}
+.side-nav button:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.side-nav button.active{background:rgba(57,255,136,.10);color:var(--accent)}
+.side-nav .nav-ico{width:18px;text-align:center;font-size:1rem}
+.side-nav .nav-badge{margin-left:auto;font-size:.65rem;font-weight:800;background:var(--accent);color:#0a1a10;padding:2px 7px;border-radius:99px}
+
+.side-bottom{margin-top:auto;display:grid;gap:12px}
+.plan-card{background:rgba(57,255,136,.06);border:1px solid rgba(57,255,136,.15);border-radius:14px;padding:12px 13px}
+.plan-card strong{font-size:.76rem;color:var(--accent);display:block;margin-bottom:4px}
+.plan-card p{font-size:.7rem;color:var(--text-2);line-height:1.5;margin:0}
+.profile-mini{display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid var(--border)}
+.profile-mini .avatar{width:34px;height:34px;border-radius:50%;background:rgba(57,255,136,.15);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:.8rem;flex-shrink:0}
+.profile-mini .who{min-width:0;flex:1}
+.profile-mini strong{font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-mini small{font-size:.65rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-mini .logout-btn{width:30px;height:30px;border-radius:8px;background:rgba(255,90,90,.12);border:none;color:#FF6B6B;display:grid;place-items:center;cursor:pointer;flex-shrink:0;font-size:1rem}
+.profile-mini .logout-btn:hover{background:rgba(255,90,90,.22)}
+
+/* Main */
+.main{margin-left:250px;flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* Topbar */
+.topbar{height:66px;background:rgba(16,19,29,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:40}
+.crumb{font-size:.83rem;color:var(--muted)}
+.crumb b{color:var(--text);font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.top-actions .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text-2);display:grid;place-items:center;cursor:pointer}
+.top-actions .icon-btn:hover{color:var(--accent);border-color:rgba(57,255,136,.3)}
+
+/* Content */
+.content{max-width:1180px;width:100%;margin:0 auto;padding:28px 30px 60px;flex:1}
+
+/* Welcome */
+.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.welcome h1{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 6px}
+.welcome p{margin:0;color:var(--text-2);font-size:.9rem}
+.welcome .btn{flex-shrink:0}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--clay)}
+.stat-card .sc-top{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:.78rem;font-weight:600}
+.stat-card .sc-icon{width:30px;height:30px;border-radius:9px;background:rgba(57,255,136,.10);color:var(--accent);display:grid;place-items:center;font-size:.85rem}
+.stat-card strong{display:block;font-size:1.65rem;letter-spacing:-.02em;margin:10px 0 3px;color:var(--text)}
+.stat-card small{font-size:.7rem;color:var(--muted)}
+
+/* Create panel */
+.create-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:var(--clay)}
+.create-panel .cp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.create-panel h2{font-size:1rem;margin:0;font-weight:700}
+.create-panel .cp-sub{font-size:.78rem;color:var(--muted);margin:4px 0 0}
+.create-panel .tag{font-size:.62rem;font-weight:800;color:var(--accent);background:rgba(57,255,136,.10);padding:5px 10px;border-radius:99px;letter-spacing:.04em}
+
+.create-grid{display:grid;gap:12px}
+.create-field label{display:block;font-size:.75rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.create-field .input-wrap{display:flex;align-items:center;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.create-field .input-wrap:focus-within{border-color:rgba(57,255,136,.4);box-shadow:0 0 0 3px rgba(57,255,136,.08)}
+.create-field input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:11px 13px;color:var(--text);font-size:.86rem}
+.create-field input::placeholder{color:var(--muted)}
+.create-field .prefix{padding:0 0 0 13px;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.create-field .field-hint{font-size:.7rem;color:var(--muted);margin-top:5px;min-height:1rem}
+.create-field .field-hint.error{color:#FF6B6B}
+.create-field .field-hint.success{color:var(--accent)}
+
+.create-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.create-bottom .checkline{display:flex;gap:8px;align-items:center;color:var(--text-2);font-size:.78rem}
+.create-bottom .checkline input{accent-color:var(--accent)}
+
+.create-result{margin-top:14px;padding:14px;border-radius:12px;background:rgba(57,255,136,.06);border:1px solid rgba(57,255,136,.2)}
+.create-result .res-label{font-size:.72rem;color:var(--accent);font-weight:700;margin-bottom:6px}
+.create-result .res-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.create-result .res-url{font-size:.88rem;font-weight:600;color:var(--text);word-break:break-all;flex:1;min-width:0}
+
+/* Tabs / Links panel */
+.tabs-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs-bar .chip{position:relative}
+
+/* Links table */
+.links-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--clay)}
+.links-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.links-head h2{font-size:1rem;margin:0}
+.links-head .lh-sub{font-size:.75rem;color:var(--muted);margin:3px 0 0}
+.links-head .search{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:.78rem;color:var(--text);outline:0;min-width:200px}
+.links-head .search:focus{border-color:rgba(57,255,136,.4)}
+
+.table-wrap{overflow-x:auto}
+.link-table{width:100%;border-collapse:collapse;min-width:720px}
+.link-table th{text-align:left;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.02);padding:11px 18px;border-bottom:1px solid var(--border)}
+.link-table td{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.03);font-size:.82rem;vertical-align:middle}
+.link-table tr:last-child td{border-bottom:0}
+.link-table tr:hover{background:rgba(255,255,255,.015)}
+.lt-main{font-weight:700;font-size:.86rem;color:var(--text);margin-bottom:3px}
+.lt-url{font-size:.74rem;color:var(--accent);text-decoration:none;word-break:break-all}
+.lt-url:hover{text-decoration:underline}
+.lt-dest{font-size:.76rem;color:var(--text-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt-clicks{font-weight:800;color:var(--text);font-size:.95rem}
+.lt-date{font-size:.7rem;color:var(--muted);margin-top:2px}
+.lt-actions{display:flex;gap:5px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--border);background:transparent;border-radius:7px;padding:6px 9px;color:var(--text-2);font-size:.7rem;font-weight:600;cursor:pointer;transition:all .15s}
+.mini-btn:hover{border-color:rgba(57,255,136,.4);color:var(--accent)}
+.mini-btn.danger:hover{border-color:rgba(255,90,90,.4);color:#FF6B6B}
+
+.empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty-state p{margin:0 0 14px;font-size:.9rem}
+
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px}
+.pagination span{font-size:.78rem;color:var(--text-2)}
+
+/* Note */
+.note-box{margin-top:18px;padding:12px 15px;border-radius:12px;background:rgba(255,193,7,.05);border:1px solid rgba(255,193,7,.15);color:var(--text-2);font-size:.75rem;line-height:1.6}
+.note-box b{color:#FFC107}
+
+/* Mobile bottom nav */
+.mobile-bottom-nav{display:none}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{width:220px}
+  .main{margin-left:220px}
+  .topbar{padding:0 20px}
+  .content{padding:24px 20px 40px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding-bottom:70px}
+  .topbar{height:56px;padding:0 14px}
+  .crumb{font-size:.75rem}
+  .content{padding:18px 14px 40px}
+  .welcome{margin-bottom:16px;flex-direction:column}
+  .welcome h1{font-size:1.2rem}
+  .welcome p{font-size:.82rem}
+  .welcome .btn{width:100%}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat-card{padding:13px 14px}
+  .stat-card strong{font-size:1.35rem}
+  .create-panel{padding:16px}
+  .create-panel h2{font-size:.94rem}
+  .create-panel .cp-head{flex-direction:column;align-items:flex-start}
+  .create-bottom{flex-direction:column;align-items:stretch}
+  .create-bottom .btn{width:100%}
+  .links-head{flex-direction:column;align-items:stretch;padding:14px}
+  .links-head .search{width:100%}
+  .tabs-bar .chip{font-size:.75rem;padding:7px 12px}
+  .mobile-bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--card);border-top:1px solid var(--border);z-index:45;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .mobile-bottom-nav button{flex:1;border:none;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.66rem;font-weight:700;cursor:pointer;padding:8px 0}
+  .mobile-bottom-nav button .mn-icon{font-size:1.1rem}
+  .mobile-bottom-nav button.active{color:var(--accent)}
+}
+
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .welcome h1{font-size:1.1rem}
+}
+</style>
 </head>
 <body>
-<div class="bg-orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
-<header class="nav-wrap"><nav class="nav">
-  <a class="brand" href="/"><span class="brand-mark"><img src="/aimlinx.png" alt="ShortLinx" /></span><span class="brand-name">ShortLinx</span></a>
-  <ul class="nav-links">
-    <li><a href="/" class="nav-link">Home</a></li>
-    <li><a href="/dashboard.html" class="nav-link active">Dashboard</a></li>
-    <li><a href="/#shortener" class="nav-link">New Link</a></li>
-    <li><a href="/#analytics" class="nav-link">Analytics</a></li>
-  </ul>
-  <div class="nav-actions" id="nav-actions">
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
-    <span id="userChip" class="user-chip">…</span>
-    <button class="btn btn-ghost" id="logoutBtn">Logout</button>
-  </div>
-</nav></header>
+<div class="app">
 
-<main class="dash-main">
-  <div class="dash-hero">
-    <h1>Welcome back, <span class="hl" id="userName">friend</span></h1>
-    <p>Manage your links, view analytics, and manage your account.</p>
-  </div>
-
-  <div class="dash-stats" id="summaryStats">
-    <div class="stat clay-card"><span class="stat-label">Total Links</span><strong class="stat-value" id="statLinks">—</strong></div>
-    <div class="stat clay-card"><span class="stat-label">Total Clicks</span><strong class="stat-value" id="statClicks">—</strong></div>
-    <div class="stat clay-card"><span class="stat-label">Avg. Clicks / Link</span><strong class="stat-value" id="statAvg">—</strong></div>
-  </div>
-
-  <div class="dash-tabs">
-    <button class="chip active" data-tab="links">My Links</button>
-    <button class="chip" data-tab="account">Account</button>
-    <button class="chip" data-tab="aliases">Aliases</button>
-    <button class="chip" data-tab="transfers">Transfers <span id="transferCount" class="badge-count hidden">0</span></button>
-  </div>
-
-  <section class="tab-panel" id="tab-links">
-    <div class="dash-card clay-card">
-      <div class="dash-head"><div class="dash-title">Your Links</div><div class="dash-filter"><button class="chip" id="refreshLinks">Refresh</button></div></div>
-      <div id="linksEmpty" class="empty-state hidden">
-        <p>You haven't created any links yet.</p>
-        <a href="/#shortener" class="btn btn-primary">Create your first link</a>
+  <!-- ─── SIDEBAR (desktop only) ─── -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark"><img src="/aimlinx.png" alt="ShortLinx" /></span>
+      <span>ShortLinx</span>
+    </a>
+    <div class="nav-label">Workspace</div>
+    <nav class="side-nav">
+      <button data-nav="dashboard" class="active"><span class="nav-ico">▦</span> Dashboard</button>
+      <button data-nav="new"><span class="nav-ico">＋</span> New Link</button>
+      <button data-nav="links"><span class="nav-ico">↗</span> My Links</button>
+      <button data-nav="aliases"><span class="nav-ico">♙</span> Aliases</button>
+      <button data-nav="transfers"><span class="nav-ico">⇄</span> Transfers <span id="sideTransferBadge" class="nav-badge hidden">0</span></button>
+      <button data-nav="account"><span class="nav-ico">⚙</span> Account</button>
+    </nav>
+    <div class="side-bottom">
+      <div class="plan-card">
+        <strong>Sacred Aliases</strong>
+        <p>Every alias has one owner at a time. Transfer or release — history is preserved forever.</p>
       </div>
-      <div class="link-list" id="linkList"></div>
-      <div class="pagination hidden" id="pagination">
-        <button class="btn btn-ghost" id="prevPage">← Prev</button>
-        <span id="pageInfo">Page 1 / 1</span>
-        <button class="btn btn-ghost" id="nextPage">Next →</button>
+      <div class="profile-mini">
+        <div class="avatar" id="sideAvatar">…</div>
+        <div class="who">
+          <strong id="sideName">…</strong>
+          <small id="sideEmail">…</small>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Logout">⏻</button>
       </div>
     </div>
-  </section>
+  </aside>
 
-  <section class="tab-panel hidden" id="tab-account">
-    <div class="dash-card clay-card">
-      <div class="dash-head"><div class="dash-title">Profile</div></div>
-      <form id="profileForm" class="settings-form">
-        <div class="auth-field"><label for="profileName">Full Name</label><input type="text" id="profileName" maxlength="50" required /></div>
-        <div class="auth-field"><label for="profileEmail">Email</label><input type="email" id="profileEmail" disabled /></div>
-        <button type="submit" class="btn btn-primary">Save Name</button>
-      </form>
-    </div>
-
-    
-
-    <div class="dash-card clay-card danger-zone">
-      <div class="dash-head"><div class="dash-title">Danger Zone</div></div>
-      <p>Deleting your account permanently removes all your links and analytics. This cannot be undone.</p>
-      <button class="btn btn-danger" id="deleteAccountBtn">Delete Account</button>
-    </div>
-  </section>
-
-  <section class="tab-panel hidden" id="tab-aliases">
-    <div class="dash-card clay-card">
-      <div class="dash-head"><div class="dash-title">Your Aliases</div><div class="dash-filter"><button class="chip" id="refreshAliases">Refresh</button></div></div>
-      <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Every alias you own, including past releases. History is preserved forever.</p>
-      <div id="aliasesEmpty" class="empty-state hidden"><p>No aliases yet — create a link to claim one.</p></div>
-      <div class="link-list" id="aliasList"></div>
-      <div class="pagination hidden" id="aliasPagination">
-        <button class="btn btn-ghost" id="aliasPrevPage">← Prev</button>
-        <span id="aliasPageInfo">Page 1 / 1</span>
-        <button class="btn btn-ghost" id="aliasNextPage">Next →</button>
+  <!-- ─── MAIN ─── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Workspace / <b>Dashboard</b></div>
+      <div class="top-actions">
+        <button class="theme-toggle icon-btn" id="themeToggle" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <section class="tab-panel hidden" id="tab-transfers">
-    <div class="dash-card clay-card">
-      <div class="dash-head"><div class="dash-title">Incoming Transfers</div><div class="dash-filter"><button class="chip" id="refreshTransfers">Refresh</button></div></div>
-      <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Aliases other users want to transfer to you. Accept to become the new owner.</p>
-      <div id="incomingEmpty" class="empty-state hidden"><p>No incoming transfers.</p></div>
-      <div class="link-list" id="incomingList"></div>
+    <div class="content">
+
+      <!-- Welcome -->
+      <section class="welcome">
+        <div>
+          <h1>Welcome back, <span class="hl" id="userName">friend</span>!</h1>
+          <p>Your links, clicks, and aliases — all in one place.</p>
+        </div>
+        <button class="btn btn-primary" onclick="scrollToCreate()">＋ New Link</button>
+      </section>
+
+      <!-- Stats -->
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="sc-top">Total Links <span class="sc-icon">↗</span></div>
+          <strong id="statLinks">—</strong>
+          <small>Short links you own</small>
+        </article>
+        <article class="stat-card">
+          <div class="sc-top">Total Clicks <span class="sc-icon">◉</span></div>
+          <strong id="statClicks">—</strong>
+          <small>All-time redirects</small>
+        </article>
+        <article class="stat-card">
+          <div class="sc-top">Avg / Link <span class="sc-icon">⌁</span></div>
+          <strong id="statAvg">—</strong>
+          <small>Average clicks per link</small>
+        </article>
+      </section>
+
+      <!-- Create panel -->
+      <section class="create-panel" id="create">
+        <div class="cp-head">
+          <div>
+            <h2>Create a short link</h2>
+            <p class="cp-sub">Paste a URL and choose your own custom alias.</p>
+          </div>
+          <span class="tag">● Ad-free forever</span>
+        </div>
+        <div class="create-grid">
+          <div class="create-field">
+            <label for="destination">Destination URL *</label>
+            <div class="input-wrap">
+              <input id="destination" type="url" placeholder="https://example.com/your/long/url" autocomplete="off" />
+            </div>
+            <div class="field-hint">Where visitors should land.</div>
+          </div>
+          <div class="create-field">
+            <label for="customSlug">Custom alias (3–40 chars, optional)</label>
+            <div class="input-wrap">
+              <span class="prefix">shortlinx.cc.cd/</span>
+              <input id="customSlug" type="text" placeholder="my-custom-link" autocomplete="off" maxlength="40" />
+            </div>
+            <div class="field-hint" id="slug-hint">Leave empty to auto-generate a code.</div>
+          </div>
+        </div>
+        <div class="create-bottom">
+          <label class="checkline"><input type="checkbox" id="createActive" checked /> Keep link active</label>
+          <button class="btn btn-primary" id="createBtn" type="button">Create Link →</button>
+        </div>
+        <div class="create-result hidden" id="createResult">
+          <div class="res-label">✓ Short link ready!</div>
+          <div class="res-row">
+            <a class="res-url" id="resultUrl" href="#" target="_blank" rel="noopener">—</a>
+            <button class="mini-btn" id="copyResultBtn">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tabs-bar" id="tabsBar">
+        <button class="chip active" data-tab="links">My Links</button>
+        <button class="chip" data-tab="aliases">Aliases</button>
+        <button class="chip" data-tab="transfers">Transfers <span id="transferCount" class="badge-count hidden">0</span></button>
+        <button class="chip" data-tab="account">Account</button>
+      </div>
+
+      <!-- Links tab -->
+      <section class="tab-panel" id="tab-links">
+        <div class="links-panel">
+          <div class="links-head">
+            <div>
+              <h2>Your links</h2>
+              <p class="lh-sub">Manage, toggle, and analyze each link.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input class="search" id="search" placeholder="Search links…" oninput="filterRows()" />
+              <button class="mini-btn" id="refreshLinks">Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="link-table">
+              <thead>
+                <tr>
+                  <th>Link</th>
+                  <th>Destination</th>
+                  <th>Clicks</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="linkList"></tbody>
+            </table>
+          </div>
+          <div id="linksEmpty" class="empty-state hidden">
+            <p>You haven't created any links yet.</p>
+            <button class="btn btn-primary" onclick="scrollToCreate()">Create your first link</button>
+          </div>
+          <div class="pagination hidden" id="pagination">
+            <button class="mini-btn" id="prevPage">← Prev</button>
+            <span id="pageInfo">Page 1 / 1</span>
+            <button class="mini-btn" id="nextPage">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aliases tab -->
+      <section class="tab-panel hidden" id="tab-aliases">
+        <div class="links-panel">
+          <div class="links-head">
+            <div>
+              <h2>Your aliases</h2>
+              <p class="lh-sub">Every alias you own, including past releases. History preserved forever.</p>
+            </div>
+            <button class="mini-btn" id="refreshAliases">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="link-table">
+              <thead>
+                <tr><th>Alias</th><th>Status</th><th>Claimed</th><th>History</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="aliasList"></tbody>
+            </table>
+          </div>
+          <div id="aliasesEmpty" class="empty-state hidden"><p>No aliases yet — create a link to claim one.</p></div>
+          <div class="pagination hidden" id="aliasPagination">
+            <button class="mini-btn" id="aliasPrevPage">← Prev</button>
+            <span id="aliasPageInfo">Page 1 / 1</span>
+            <button class="mini-btn" id="aliasNextPage">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transfers tab -->
+      <section class="tab-panel hidden" id="tab-transfers">
+        <div class="links-panel" style="margin-bottom:16px">
+          <div class="links-head">
+            <div><h2>Incoming transfers</h2><p class="lh-sub">Aliases other users want to transfer to you.</p></div>
+            <button class="mini-btn" id="refreshTransfers">Refresh</button>
+          </div>
+          <div id="incomingList" class="table-wrap"></div>
+          <div id="incomingEmpty" class="empty-state hidden"><p>No incoming transfers.</p></div>
+        </div>
+        <div class="links-panel">
+          <div class="links-head">
+            <div><h2>Outgoing transfers</h2><p class="lh-sub">Transfers you initiated. Cancel any pending one.</p></div>
+          </div>
+          <div id="outgoingList" class="table-wrap"></div>
+          <div id="outgoingEmpty" class="empty-state hidden"><p>No outgoing transfers.</p></div>
+        </div>
+      </section>
+
+      <!-- Account tab -->
+      <section class="tab-panel hidden" id="tab-account">
+        <div class="links-panel" style="margin-bottom:16px">
+          <div class="links-head"><div><h2>Profile</h2><p class="lh-sub">Update your display name.</p></div></div>
+          <form id="profileForm" style="padding:20px">
+            <div class="create-field" style="margin-bottom:14px">
+              <label for="profileName">Full name</label>
+              <div class="input-wrap"><input id="profileName" type="text" maxlength="50" required /></div>
+            </div>
+            <div class="create-field" style="margin-bottom:16px">
+              <label for="profileEmail">Email</label>
+              <div class="input-wrap"><input id="profileEmail" type="email" disabled /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save name</button>
+          </form>
+        </div>
+        <div class="links-panel">
+          <div class="links-head"><div><h2>Danger zone</h2><p class="lh-sub">Deleting your account permanently removes all links and analytics.</p></div></div>
+          <div style="padding:20px">
+            <button class="btn btn-ghost" id="deleteAccountBtn" style="border-color:rgba(255,90,90,.3);color:#FF6B6B">Delete my account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Note -->
+      <div class="note-box">
+        <b>About click counting:</b> Unique visitors are hashed by IP + user-agent. Same person clicking repeatedly counts once per session. VPN, multiple devices, or shared Wi-Fi may affect results — this is normal for any privacy-respecting shortener.
+      </div>
+
     </div>
-    <div class="dash-card clay-card" style="margin-top:20px">
-      <div class="dash-head"><div class="dash-title">Outgoing Transfers</div></div>
-      <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Transfers you initiated. Cancel any pending transfer below.</p>
-      <div id="outgoingEmpty" class="empty-state hidden"><p>No outgoing transfers.</p></div>
-      <div class="link-list" id="outgoingList"></div>
-    </div>
-  </section>
-</main>
+  </main>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-bottom-nav">
+  <button data-nav="dashboard" class="active"><span class="mn-icon">▦</span>Home</button>
+  <button data-nav="new"><span class="mn-icon">＋</span>New</button>
+  <button data-nav="links"><span class="mn-icon">↗</span>Links</button>
+  <button data-nav="account"><span class="mn-icon">⚙</span>Account</button>
+</nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (function () {
-  // Theme
+  // ─── Theme ───
   const root = document.documentElement, themeBtn = document.getElementById('themeToggle');
-  function apply(t) { if (t === 'light') root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme'); }
-  const saved = (() => { try { return localStorage.getItem('aimlinx-theme'); } catch { return null; } })();
-  apply(saved === 'light' ? 'light' : 'dark');
+  function applyTheme(t){ if(t==='light') root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme'); }
+  const savedTheme = (()=>{try{return localStorage.getItem('aimlinx-theme')}catch{return null}})();
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
   themeBtn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    apply(next); try { localStorage.setItem('aimlinx-theme', next); } catch {}
+    const next = root.getAttribute('data-theme')==='light'?'dark':'light';
+    applyTheme(next); try{localStorage.setItem('aimlinx-theme',next)}catch{}
   });
 
-  // Toast
-  const toastEl = document.getElementById('toast'); let tt;
-  function toast(msg, type='success') { toastEl.textContent = msg; toastEl.className = `toast show ${type}`; clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2500); }
+  // ─── Toast ───
+  const toastEl = document.getElementById('toast'); let toastTimer;
+  function toast(msg, type='success'){ toastEl.textContent=msg; toastEl.className=`toast show ${type}`; clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'), 2500); }
   window.toast = toast;
 
-  // Auth guard
+  // ─── Helpers ───
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function scrollToCreate(){ document.getElementById('create').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>{document.getElementById('destination').focus()}, 400); }
+  window.scrollToCreate = scrollToCreate;
+
+  // ─── Auth guard ───
   (async () => {
     try {
       const { auth } = await import('/firebase-config.js');
@@ -141,40 +465,63 @@
           const r = await slxFetch('/api/auth/me');
           if (!r.ok) return location.href = '/login.html';
           const me = await r.json();
-          document.getElementById('userChip').textContent = me.name || me.email;
-          document.getElementById('userName').textContent = me.name || me.email.split('@')[0];
+          const label = me.name || me.email;
+          const initial = (label || '?').charAt(0).toUpperCase();
+          document.getElementById('userName').textContent = me.name || (me.email || '').split('@')[0];
+          document.getElementById('sideName').textContent = label;
+          document.getElementById('sideEmail').textContent = me.email || '';
+          document.getElementById('sideAvatar').textContent = initial;
           document.getElementById('profileName').value = me.name || '';
-          document.getElementById('profileEmail').value = me.email;
+          document.getElementById('profileEmail').value = me.email || '';
           loadLinks();
+          loadTransfersBadge();
         } catch { location.href = '/login.html'; }
       });
     } catch { location.href = '/login.html'; }
   })();
 
+  // ─── Logout ───
   document.getElementById('logoutBtn').addEventListener('click', async () => {
     try {
       const { signOut } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
       const { auth } = await import('/firebase-config.js');
       await signOut(auth);
-    } catch (e) { console.warn('signOut failed', e); }
+    } catch (e) { console.warn(e); }
     localStorage.removeItem('slx_idToken');
     location.href = '/';
   });
 
-  // Tabs
-  document.querySelectorAll('.dash-tabs .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.dash-tabs .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + chip.dataset.tab).classList.remove('hidden');
+  // ─── Tab switching ───
+  function activateTab(tab) {
+    document.querySelectorAll('.tabs-bar .chip').forEach(c => c.classList.toggle('active', c.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    if (tab === 'aliases') loadAliases();
+    if (tab === 'transfers') loadTransfers();
+  }
+  document.querySelectorAll('.tabs-bar .chip').forEach(chip => {
+    chip.addEventListener('click', () => activateTab(chip.dataset.tab));
+  });
+
+  // ─── Sidebar nav ───
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.nav;
+      document.querySelectorAll('.side-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === target));
+      document.querySelectorAll('.mobile-bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === target));
+
+      if (target === 'dashboard' || target === 'links') { activateTab('links'); window.scrollTo({top: 0, behavior: 'smooth'}); }
+      if (target === 'new') { scrollToCreate(); }
+      if (target === 'aliases') { activateTab('aliases'); document.getElementById('tab-aliases').scrollIntoView({behavior:'smooth'}); }
+      if (target === 'transfers') { activateTab('transfers'); document.getElementById('tab-transfers').scrollIntoView({behavior:'smooth'}); }
+      if (target === 'account') { activateTab('account'); document.getElementById('tab-account').scrollIntoView({behavior:'smooth'}); }
     });
   });
 
-  // Links
+  // ─── Links list ───
   let page = 1, totalPages = 1, allLinks = [];
-  const listEl = document.getElementById('linkList');
-  const emptyEl = document.getElementById('linksEmpty');
+  const linkListEl = document.getElementById('linkList');
+  const linksEmptyEl = document.getElementById('linksEmpty');
   const pagEl = document.getElementById('pagination');
   const pageInfo = document.getElementById('pageInfo');
 
@@ -182,8 +529,8 @@
     try {
       const r = await slxFetch(`/api/links?page=${page}&limit=20`);
       const data = await r.json();
-      allLinks = data.links; totalPages = data.totalPages;
-      document.getElementById('statLinks').textContent = data.total.toLocaleString();
+      allLinks = data.links || []; totalPages = data.totalPages || 1;
+      document.getElementById('statLinks').textContent = (data.total || 0).toLocaleString();
       document.getElementById('statClicks').textContent = (data.totalClicks || 0).toLocaleString();
       document.getElementById('statAvg').textContent = (data.avgClicks || 0).toLocaleString();
       renderLinks();
@@ -191,43 +538,47 @@
   }
 
   function renderLinks() {
-    if (!allLinks.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); pagEl.classList.add('hidden'); return; }
-    emptyEl.classList.add('hidden');
-    listEl.innerHTML = allLinks.map(l => `
-      <div class="link-row clay-card" data-id="${l.id}">
-        <div class="link-row-main">
-          <div class="link-row-url" title="${escapeHtml(l.url)}">${escapeHtml(l.url)}</div>
-          <a class="link-row-short" href="${l.shortUrl}" target="_blank" rel="noopener">${escapeHtml(l.shortUrl)}</a>
-        </div>
-        <div class="link-row-meta">
-          <div class="link-clicks"><span class="stat-label">Clicks</span><strong>${l.clicks}</strong></div>
-          <div class="link-date"><span class="stat-label">Created</span><span>${new Date(l.createdAt).toLocaleDateString()}</span></div>
-          <div><span class="stat-label">Status</span> <span class="badge-status ${l.isActive ? 'active' : 'disabled'}">${l.isActive ? 'Active' : 'Disabled'}</span>${l.storageProvider === 'firestore' ? ' <span class="badge-status" style="background:rgba(255,193,7,.15);color:#FFC107" title="This link is stored in Firestore (MongoDB was unavailable when created). Migration runs every 5 minutes.">Firestore</span>' : ''}</div>
-        </div>
-        <div class="link-row-actions">
-          <button class="btn btn-ghost btn-sm copy-btn" data-url="${l.shortUrl}">Copy</button>
-          <a class="btn btn-ghost btn-sm" href="${l.shortUrl}" target="_blank" rel="noopener">Open</a>
-          <a class="btn btn-ghost btn-sm" href="/link.html?id=${l.id}">Analytics</a>
-          <button class="btn btn-ghost btn-sm toggle-btn" data-id="${l.id}" data-active="${l.isActive}">${l.isActive ? 'Disable' : 'Enable'}</button>
-          <button class="btn btn-ghost btn-sm delete-btn" data-id="${l.id}">Delete</button>
-        </div>
-      </div>`).join('');
+    if (!allLinks.length) {
+      linkListEl.innerHTML = '';
+      linksEmptyEl.classList.remove('hidden');
+      pagEl.classList.add('hidden');
+      return;
+    }
+    linksEmptyEl.classList.add('hidden');
+    linkListEl.innerHTML = allLinks.map(l => {
+      let host = l.url;
+      try { const u = new URL(l.url); host = u.hostname + (u.pathname !== '/' ? u.pathname : ''); } catch {}
+      return `
+        <tr>
+          <td>
+            <div class="lt-main">${escapeHtml(l.customAlias || l.code)}</div>
+            <a class="lt-url" href="${l.shortUrl}" target="_blank" rel="noopener">${escapeHtml(l.shortUrl.replace(/^https?:\/\//,''))}</a>
+          </td>
+          <td><div class="lt-dest" title="${escapeHtml(l.url)}">${escapeHtml(host)}</div></td>
+          <td>
+            <div class="lt-clicks">${l.clicks}</div>
+            <div class="lt-date">${new Date(l.createdAt).toLocaleDateString()}</div>
+          </td>
+          <td><span class="badge-status ${l.isActive ? 'active' : 'disabled'}">${l.isActive ? 'Active' : 'Disabled'}</span></td>
+          <td>
+            <div class="lt-actions">
+              <button class="mini-btn copy-btn" data-url="${l.shortUrl}">Copy</button>
+              <a class="mini-btn" href="${l.shortUrl}" target="_blank" rel="noopener">Open</a>
+              <a class="mini-btn" href="/link.html?id=${l.id}">Analytics</a>
+              <button class="mini-btn toggle-btn" data-id="${l.id}" data-active="${l.isActive}">${l.isActive ? 'Disable' : 'Enable'}</button>
+              <button class="mini-btn danger delete-btn" data-id="${l.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
     pagEl.classList.remove('hidden');
     pageInfo.textContent = `Page ${page} / ${totalPages}`;
 
-    listEl.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+    linkListEl.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(b.dataset.url); toast('Copied!'); } catch { toast('Copy failed', 'error'); }
     }));
-    listEl.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this link? Analytics will also be deleted.')) return;
-      try {
-        const res = await slxFetch(`/api/links/${b.dataset.id}`, { method: 'DELETE' });
-        if (!res.ok) throw new Error();
-        toast('Link deleted'); loadLinks();
-      } catch { toast('Delete failed', 'error'); }
-    }));
-
-    listEl.querySelectorAll('.toggle-btn').forEach(b => b.addEventListener('click', async () => {
+    linkListEl.querySelectorAll('.toggle-btn').forEach(b => b.addEventListener('click', async () => {
       const isActive = b.dataset.active === 'true';
       const action = isActive ? 'disable' : 'enable';
       try {
@@ -236,46 +587,98 @@
         toast(`Link ${action}d`); loadLinks();
       } catch { toast(`${action} failed`, 'error'); }
     }));
+    linkListEl.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Delete this link? Analytics will also be deleted.')) return;
+      try {
+        const res = await slxFetch(`/api/links/${b.dataset.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error();
+        toast('Link deleted'); loadLinks();
+      } catch { toast('Delete failed', 'error'); }
+    }));
   }
 
   document.getElementById('prevPage').addEventListener('click', () => { if (page > 1) { page--; loadLinks(); } });
   document.getElementById('nextPage').addEventListener('click', () => { if (page < totalPages) { page++; loadLinks(); } });
   document.getElementById('refreshLinks').addEventListener('click', () => { loadLinks(); toast('Refreshed'); });
 
-  // Profile
-  document.getElementById('profileForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = document.getElementById('profileName').value.trim();
-    if (name.length < 2) return toast('Name too short', 'error');
-    try {
-      const r = await slxFetch('/api/user/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      document.getElementById('userChip').textContent = d.name;
-      document.getElementById('userName').textContent = d.name;
-      toast('Name updated');
-    } catch (err) { toast(err.message, 'error'); }
+  window.filterRows = function() {
+    const q = (document.getElementById('search').value || '').toLowerCase();
+    linkListEl.querySelectorAll('tr').forEach(tr => {
+      tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+
+  // ─── Create form ───
+  const aliasInput = document.getElementById('customSlug');
+  const aliasHint = document.getElementById('slug-hint');
+  let aliasCheckTimer;
+
+  aliasInput.addEventListener('input', () => {
+    clearTimeout(aliasCheckTimer);
+    const alias = aliasInput.value.trim().toLowerCase();
+    if (!alias) { aliasHint.textContent = 'Leave empty to auto-generate a code.'; aliasHint.className = 'field-hint'; return; }
+    if (!/^[a-z0-9-]{3,40}$/.test(alias)) {
+      aliasHint.textContent = '✗ 3–40 chars: lowercase a-z, 0-9, hyphen only';
+      aliasHint.className = 'field-hint error'; return;
+    }
+    aliasHint.textContent = 'Checking…'; aliasHint.className = 'field-hint';
+    aliasCheckTimer = setTimeout(async () => {
+      try {
+        const r = await slxFetch('/api/aliases/check/' + encodeURIComponent(alias));
+        const d = await r.json();
+        if (d.available) { aliasHint.textContent = '✓ Available'; aliasHint.className = 'field-hint success'; }
+        else if (d.reason === 'taken') { aliasHint.textContent = '✗ Already taken'; aliasHint.className = 'field-hint error'; }
+        else if (d.reason === 'reserved_word') { aliasHint.textContent = '✗ Reserved word'; aliasHint.className = 'field-hint error'; }
+        else if (d.reason === 'cooldown') { aliasHint.textContent = '✗ Released — cooldown until ' + new Date(d.cooldownUntil).toLocaleDateString(); aliasHint.className = 'field-hint error'; }
+        else if (d.reason === 'invalid') { aliasHint.textContent = '✗ Invalid format'; aliasHint.className = 'field-hint error'; }
+        else { aliasHint.textContent = ''; aliasHint.className = 'field-hint'; }
+      } catch { aliasHint.textContent = ''; aliasHint.className = 'field-hint'; }
+    }, 400);
   });
 
+  document.getElementById('createBtn').addEventListener('click', async () => {
+    const destEl = document.getElementById('destination');
+    const url = destEl.value.trim();
+    const alias = aliasInput.value.trim().toLowerCase();
+    if (!url) { toast('Please enter a URL', 'error'); destEl.focus(); return; }
+    let finalUrl = url;
+    if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
+    try { new URL(finalUrl); } catch { toast("That doesn't look like a valid URL", 'error'); return; }
+    if (alias && !/^[a-z0-9-]{3,40}$/.test(alias)) { toast('Alias: 3–40 chars, lowercase, numbers, hyphens', 'error'); return; }
 
-  // Delete account
-  document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
-    const pw = prompt('Type your password to permanently delete your account:');
-    if (!pw) return;
-    if (!confirm('This permanently deletes ALL your links and analytics. Continue?')) return;
+    const body = { url: finalUrl };
+    if (alias) body.customAlias = alias;
+
+    const btn = document.getElementById('createBtn');
+    btn.disabled = true; btn.textContent = 'Creating…';
     try {
-      const r = await slxFetch('/api/user/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      const r = await slxFetch('/api/links/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
       const d = await r.json();
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      location.href = '/';
-    } catch (err) { toast(err.message, 'error'); }
+      if (!r.ok) throw new Error(d.error || 'Failed to create');
+      toast('Short link ready!');
+      destEl.value = ''; aliasInput.value = '';
+      aliasHint.textContent = 'Leave empty to auto-generate a code.';
+      aliasHint.className = 'field-hint';
+      const resultBox = document.getElementById('createResult');
+      const resultUrl = document.getElementById('resultUrl');
+      resultUrl.textContent = d.shortUrl; resultUrl.href = d.shortUrl;
+      resultBox.classList.remove('hidden');
+      document.getElementById('copyResultBtn').onclick = async () => {
+        try { await navigator.clipboard.writeText(d.shortUrl); toast('Copied!'); } catch { toast('Copy failed','error'); }
+      };
+      loadLinks(); loadTransfersBadge();
+    } catch (e) { toast(e.message, 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Create Link →'; }
   });
 
-  
-  // Aliases tab
+  // ─── Aliases tab ───
   let aliasPage = 1, aliasTotalPages = 1, allAliases = [];
   const aliasListEl = document.getElementById('aliasList');
-  const aliasEmptyEl = document.getElementById('aliasesEmpty');
+  const aliasesEmptyEl = document.getElementById('aliasesEmpty');
   const aliasPagEl = document.getElementById('aliasPagination');
   const aliasPageInfo = document.getElementById('aliasPageInfo');
 
@@ -283,31 +686,34 @@
     try {
       const r = await slxFetch(`/api/aliases?page=${aliasPage}&limit=30`);
       const data = await r.json();
-      allAliases = data.aliases; aliasTotalPages = data.totalPages;
+      allAliases = data.aliases || []; aliasTotalPages = data.totalPages || 1;
       renderAliases();
     } catch { toast('Failed to load aliases', 'error'); }
   }
 
   function renderAliases() {
-    if (!allAliases.length) { aliasListEl.innerHTML = ''; aliasEmptyEl.classList.remove('hidden'); aliasPagEl.classList.add('hidden'); return; }
-    aliasEmptyEl.classList.add('hidden');
+    if (!allAliases.length) {
+      aliasListEl.innerHTML = '';
+      aliasesEmptyEl.classList.remove('hidden');
+      aliasPagEl.classList.add('hidden');
+      return;
+    }
+    aliasesEmptyEl.classList.add('hidden');
     aliasListEl.innerHTML = allAliases.map(a => `
-      <div class="link-row clay-card">
-        <div class="link-row-main">
-          <div class="link-row-url"><span class="badge-status ${a.status === 'reserved' ? 'active' : 'disabled'}">${a.status}</span> <strong>${a.alias}</strong></div>
-          <a class="link-row-short" href="${a.shortUrl}" target="_blank" rel="noopener">${a.shortUrl}</a>
-        </div>
-        <div class="link-row-meta">
-          <div class="link-date"><span class="stat-label">Claimed</span><span>${new Date(a.createdAt).toLocaleDateString()}</span></div>
-          <div><span class="stat-label">History</span> <span>${a.historyCount} entries</span></div>
-        </div>
-        <div class="link-row-actions">
-          <button class="btn btn-ghost btn-sm alias-detail-btn" data-alias="${a.alias}">View History</button>
-          ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="btn btn-ghost btn-sm alias-release-btn" data-alias="${a.alias}">Release</button>` : ''}
-          ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="btn btn-ghost btn-sm alias-transfer-btn" data-alias="${a.alias}">Transfer</button>` : ''}
-          ${a.hasPendingTransfer ? `<span class="badge-status disabled" title="To: ${a.pendingTransferToEmail}">Transfer pending</span>` : ''}
-        </div>
-      </div>`).join('');
+      <tr>
+        <td><div class="lt-main">${escapeHtml(a.alias)}</div><a class="lt-url" href="${a.shortUrl}" target="_blank">${escapeHtml(a.shortUrl.replace(/^https?:\/\//,''))}</a></td>
+        <td><span class="badge-status ${a.status === 'reserved' ? 'active' : 'disabled'}">${a.status}</span>${a.hasPendingTransfer ? ' <span class="badge-status disabled" title="To: '+escapeHtml(a.pendingTransferToEmail||'')+'">Transfer pending</span>' : ''}</td>
+        <td><div class="lt-date">${new Date(a.createdAt).toLocaleDateString()}</div></td>
+        <td>${a.historyCount} entries</td>
+        <td>
+          <div class="lt-actions">
+            <button class="mini-btn alias-detail-btn" data-alias="${a.alias}">History</button>
+            ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="mini-btn alias-release-btn" data-alias="${a.alias}">Release</button>` : ''}
+            ${a.status === 'reserved' && !a.hasPendingTransfer ? `<button class="mini-btn alias-transfer-btn" data-alias="${a.alias}">Transfer</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+
     aliasPagEl.classList.remove('hidden');
     aliasPageInfo.textContent = `Page ${aliasPage} / ${aliasTotalPages}`;
 
@@ -316,24 +722,21 @@
         const r = await slxFetch(`/api/aliases/${b.dataset.alias}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Failed');
-        const lines = d.history.map(h => `${new Date(h.from).toLocaleString()} → ${h.to ? new Date(h.to).toLocaleString() : 'present'} (${h.reason})`).join('\n');
-        alert(`Alias: ${d.alias}\nStatus: ${d.status}\n\nHistory:\n${lines}`);
+        const lines = (d.history || []).map(h => `${new Date(h.from).toLocaleString()} → ${h.to ? new Date(h.to).toLocaleString() : 'present'} (${h.reason})`).join('\\n');
+        alert(`Alias: ${d.alias}\\nStatus: ${d.status}\\n\\nHistory:\\n${lines}`);
       } catch (e) { toast(e.message, 'error'); }
     }));
-
     aliasListEl.querySelectorAll('.alias-release-btn').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm(`Release "${b.dataset.alias}"?\n\nThe link will be disabled immediately.\nAfter a 7-day cooldown, ANYONE can claim this alias.`)) return;
+      if (!confirm(`Release "${b.dataset.alias}"?\\n\\nLink disabled immediately. After 7-day cooldown, ANYONE can claim this alias.`)) return;
       try {
         const r = await slxFetch(`/api/aliases/${b.dataset.alias}/release`, { method: 'POST' });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Failed');
-        toast('Alias released — 7-day cooldown started');
-        loadAliases();
+        toast('Alias released — 7-day cooldown'); loadAliases(); loadLinks();
       } catch (e) { toast(e.message, 'error'); }
     }));
-
     aliasListEl.querySelectorAll('.alias-transfer-btn').forEach(b => b.addEventListener('click', async () => {
-      const email = prompt(`Transfer "${b.dataset.alias}" to which email?\n\nRecipient must have signed up already. They have 7 days to accept.`);
+      const email = prompt(`Transfer "${b.dataset.alias}" to which email?\\n\\nRecipient must have signed up. They have 7 days to accept.`);
       if (!email) return;
       try {
         const r = await slxFetch(`/api/aliases/${b.dataset.alias}/transfer`, {
@@ -343,25 +746,16 @@
         });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Failed');
-        toast('Transfer initiated — waiting for recipient');
-        loadAliases();
+        toast('Transfer initiated'); loadAliases();
       } catch (e) { toast(e.message, 'error'); }
     }));
   }
 
-  document.getElementById('refreshAliases')?.addEventListener('click', () => { loadAliases(); toast('Refreshed'); });
-  document.getElementById('aliasPrevPage')?.addEventListener('click', () => { if (aliasPage > 1) { aliasPage--; loadAliases(); } });
-  document.getElementById('aliasNextPage')?.addEventListener('click', () => { if (aliasPage < aliasTotalPages) { aliasPage++; loadAliases(); } });
+  document.getElementById('refreshAliases').addEventListener('click', () => { loadAliases(); toast('Refreshed'); });
+  document.getElementById('aliasPrevPage').addEventListener('click', () => { if (aliasPage > 1) { aliasPage--; loadAliases(); } });
+  document.getElementById('aliasNextPage').addEventListener('click', () => { if (aliasPage < aliasTotalPages) { aliasPage++; loadAliases(); } });
 
-  // Load aliases when tab clicked
-  document.querySelectorAll('.dash-tabs .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      if (chip.dataset.tab === 'aliases') loadAliases();
-    });
-  });
-
-  
-  // Transfers tab
+  // ─── Transfers tab ───
   async function loadTransfers() {
     try {
       const [incR, outR] = await Promise.all([
@@ -370,101 +764,124 @@
       ]);
       const inc = await incR.json();
       const out = await outR.json();
-
       const inList = document.getElementById('incomingList');
       const inEmpty = document.getElementById('incomingEmpty');
       const outList = document.getElementById('outgoingList');
       const outEmpty = document.getElementById('outgoingEmpty');
       const countBadge = document.getElementById('transferCount');
+      const sideBadge = document.getElementById('sideTransferBadge');
 
       if (inc.total === 0) { inList.innerHTML = ''; inEmpty.classList.remove('hidden'); }
       else {
         inEmpty.classList.add('hidden');
-        inList.innerHTML = inc.transfers.map(t => `
-          <div class="link-row clay-card">
-            <div class="link-row-main">
-              <div class="link-row-url"><strong>${t.alias}</strong> from ${escapeHtml(t.fromName || t.fromEmail)}</div>
-              <a class="link-row-short" href="${t.shortUrl}" target="_blank" rel="noopener">${t.shortUrl}</a>
-            </div>
-            <div class="link-row-meta">
-              <div><span class="stat-label">Expires</span> <span>${new Date(t.expiresAt).toLocaleString()}</span></div>
-            </div>
-            <div class="link-row-actions">
-              <button class="btn btn-primary btn-sm accept-btn" data-alias="${t.alias}">Accept</button>
-              <button class="btn btn-ghost btn-sm reject-btn" data-alias="${t.alias}">Reject</button>
-            </div>
-          </div>`).join('');
+        inList.innerHTML = '<table class="link-table"><thead><tr><th>Alias</th><th>From</th><th>Expires</th><th>Actions</th></tr></thead><tbody>' +
+          inc.transfers.map(t => `
+          <tr>
+            <td><div class="lt-main">${escapeHtml(t.alias)}</div><a class="lt-url" href="${t.shortUrl}" target="_blank">${escapeHtml(t.shortUrl.replace(/^https?:\/\//,''))}</a></td>
+            <td>${escapeHtml(t.fromName || t.fromEmail)}</td>
+            <td>${new Date(t.expiresAt).toLocaleString()}</td>
+            <td><div class="lt-actions">
+              <button class="mini-btn accept-btn" data-alias="${t.alias}" style="border-color:rgba(57,255,136,.4);color:var(--accent)">Accept</button>
+              <button class="mini-btn danger reject-btn" data-alias="${t.alias}">Reject</button>
+            </div></td>
+          </tr>`).join('') + '</tbody></table>';
       }
-
       if (out.total === 0) { outList.innerHTML = ''; outEmpty.classList.remove('hidden'); }
       else {
         outEmpty.classList.add('hidden');
-        outList.innerHTML = out.transfers.map(t => `
-          <div class="link-row clay-card">
-            <div class="link-row-main">
-              <div class="link-row-url"><strong>${t.alias}</strong> → ${escapeHtml(t.toName || t.toEmail)}</div>
-            </div>
-            <div class="link-row-meta">
-              <div><span class="stat-label">Expires</span> <span>${new Date(t.expiresAt).toLocaleString()}</span></div>
-            </div>
-            <div class="link-row-actions">
-              <button class="btn btn-ghost btn-sm cancel-btn" data-alias="${t.alias}">Cancel</button>
-            </div>
-          </div>`).join('');
+        outList.innerHTML = '<table class="link-table"><thead><tr><th>Alias</th><th>To</th><th>Expires</th><th>Actions</th></tr></thead><tbody>' +
+          out.transfers.map(t => `
+          <tr>
+            <td><div class="lt-main">${escapeHtml(t.alias)}</div></td>
+            <td>${escapeHtml(t.toName || t.toEmail)}</td>
+            <td>${new Date(t.expiresAt).toLocaleString()}</td>
+            <td><button class="mini-btn cancel-btn" data-alias="${t.alias}">Cancel</button></td>
+          </tr>`).join('') + '</tbody></table>';
       }
 
-      if (inc.total > 0) { countBadge.textContent = inc.total; countBadge.classList.remove('hidden'); }
-      else { countBadge.classList.add('hidden'); }
+      const n = inc.total;
+      if (n > 0) { countBadge.textContent = n; countBadge.classList.remove('hidden'); sideBadge.textContent = n; sideBadge.classList.remove('hidden'); }
+      else { countBadge.classList.add('hidden'); sideBadge.classList.add('hidden'); }
 
       inList.querySelectorAll('.accept-btn').forEach(b => b.addEventListener('click', async () => {
-        if (!confirm(`Accept transfer of "${b.dataset.alias}"?\n\nYou will become the new owner.`)) return;
+        if (!confirm(`Accept transfer of "${b.dataset.alias}"?`)) return;
         try {
           const r = await slxFetch(`/api/transfers/${b.dataset.alias}/accept`, { method: 'POST' });
           const d = await r.json();
           if (!r.ok) throw new Error(d.error || 'Failed');
-          toast('Transfer accepted');
-          loadTransfers(); loadAliases(); loadLinks();
+          toast('Transfer accepted'); loadTransfers(); loadAliases(); loadLinks();
         } catch (e) { toast(e.message, 'error'); }
       }));
-
       inList.querySelectorAll('.reject-btn').forEach(b => b.addEventListener('click', async () => {
         if (!confirm(`Reject transfer of "${b.dataset.alias}"?`)) return;
         try {
           const r = await slxFetch(`/api/transfers/${b.dataset.alias}/reject`, { method: 'POST' });
           if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'Failed'); }
-          toast('Transfer rejected');
-          loadTransfers();
+          toast('Transfer rejected'); loadTransfers();
         } catch (e) { toast(e.message, 'error'); }
       }));
-
       outList.querySelectorAll('.cancel-btn').forEach(b => b.addEventListener('click', async () => {
         if (!confirm(`Cancel outgoing transfer of "${b.dataset.alias}"?`)) return;
         try {
           const r = await slxFetch(`/api/aliases/${b.dataset.alias}/transfer/cancel`, { method: 'POST' });
           if (!r.ok) { const d = await r.json(); throw new Error(d.error || 'Failed'); }
-          toast('Transfer cancelled');
-          loadTransfers(); loadAliases();
+          toast('Transfer cancelled'); loadTransfers(); loadAliases();
         } catch (e) { toast(e.message, 'error'); }
       }));
     } catch { toast('Failed to load transfers', 'error'); }
   }
+  async function loadTransfersBadge() {
+    try {
+      const r = await slxFetch('/api/transfers/incoming');
+      const d = await r.json();
+      const countBadge = document.getElementById('transferCount');
+      const sideBadge = document.getElementById('sideTransferBadge');
+      if (d.total > 0) { countBadge.textContent = d.total; countBadge.classList.remove('hidden'); sideBadge.textContent = d.total; sideBadge.classList.remove('hidden'); }
+      else { countBadge.classList.add('hidden'); sideBadge.classList.add('hidden'); }
+    } catch {}
+  }
+  document.getElementById('refreshTransfers').addEventListener('click', () => { loadTransfers(); toast('Refreshed'); });
 
-  document.getElementById('refreshTransfers')?.addEventListener('click', () => { loadTransfers(); toast('Refreshed'); });
-
-  // Load transfers on tab click + badge preload
-  document.querySelectorAll('.dash-tabs .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      if (chip.dataset.tab === 'transfers') loadTransfers();
-    });
+  // ─── Profile ───
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('profileName').value.trim();
+    if (name.length < 2) return toast('Name too short', 'error');
+    try {
+      const r = await slxFetch('/api/user/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      document.getElementById('sideName').textContent = d.name;
+      document.getElementById('userName').textContent = d.name;
+      toast('Name updated');
+    } catch (err) { toast(err.message, 'error'); }
   });
 
-  // Load transfer count on dashboard entry (for badge)
-  setTimeout(() => loadTransfers(), 500);
-
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  // ─── Delete account ───
+  document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+    if (!confirm('This permanently deletes ALL your links, aliases, and analytics. Continue?')) return;
+    try {
+      const r = await slxFetch('/api/user/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Failed');
+      try {
+        const { signOut } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+        const { auth } = await import('/firebase-config.js');
+        await signOut(auth);
+      } catch {}
+      localStorage.removeItem('slx_idToken');
+      location.href = '/';
+    } catch (err) { toast(err.message, 'error'); }
+  });
 })();
 </script>
-<script src="/config.js"></script>
-<script src="/api-helper.js"></script>
 </body>
 </html>

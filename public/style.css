@@ -481,3 +481,8 @@ section{padding:80px 24px}
 
 /* Phase 2: transfer count badge */
 .badge-count{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#39FF88;color:#0a1a10;font-size:.68rem;font-weight:800}
+
+/* Dashboard redesign additions */
+.badge-count{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;background:var(--accent);color:#0a1a10;font-size:.65rem;font-weight:800}
+.nav-badge{display:inline-block;margin-left:auto;padding:1px 7px;border-radius:99px;background:var(--accent);color:#0a1a10;font-size:.62rem;font-weight:800}
+.nav-badge.hidden{display:none}
