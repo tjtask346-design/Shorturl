@@ -158,11 +158,19 @@ if (aliasInput) {
   });
 }
 
-// Auth nav state
+// Auth nav state + shortener gate
 (async () => {
+  const gate = document.getElementById('shortener-gate');
+  const body = document.getElementById('shortener-body');
   try {
     const res = await slxFetch('/api/auth/me');
-    if (!res.ok) return;
+    if (!res.ok) {
+      if (gate) gate.classList.remove('hidden');
+      if (body) body.classList.add('hidden');
+      return;
+    }
+    if (gate) gate.classList.add('hidden');
+    if (body) body.classList.remove('hidden');
     const user = await res.json();
     const label = user.name || user.email;
 
@@ -190,5 +198,8 @@ if (aliasInput) {
       logoutBtn.addEventListener('click', async () => { await doLogout(); });
       mobileActions.appendChild(chip); mobileActions.appendChild(logoutBtn);
     }
-  } catch {}
+  } catch {
+    if (gate) gate.classList.remove('hidden');
+    if (body) body.classList.add('hidden');
+  }
 })();

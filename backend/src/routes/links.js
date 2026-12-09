@@ -64,7 +64,7 @@ async function pushHistory(db, alias, entry) {
 }
 
 // ─── CREATE ───────────────────────────────────────────────────
-router.post('/create', createLimiter, optionalAuth, async (req, res, next) => {
+router.post('/create', createLimiter, requireAuth, async (req, res, next) => {
   try {
     const parsed = CreateSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid input (alias: lowercase a-z, 0-9, -, 3-40 chars)' });
