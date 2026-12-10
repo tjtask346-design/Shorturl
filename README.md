@@ -1,3 +1,5 @@
+# Install Shortlinx => npm install -g shortlinx
+
 # ১) Verify auth
 shortlinx whoami
 # ✓ Signed in as:
