@@ -4,13 +4,16 @@ import { getDb } from '../db.js';
 
 const router = Router();
 
-/**
- * POST /api/verify-visit
- * Client beacon sends a fingerprint on page load.
- * Server combines with headers → returns bot score.
- * No auth required (public, rate-limited at app level).
- */
-router.post('/visit', async (req, res, next) => {
+router.get('/version', (req, res) => {
+  res.json({
+    ok: true,
+    build: 'bot-detection-v2',
+    routes: ['POST /api/verify-visit', 'GET /api/bot-stats', 'GET /api/version'],
+    ts: Date.now(),
+  });
+});
+
+router.post('/verify-visit', async (req, res, next) => {
   try {
     const beacon = req.body || {};
     const result = scoreRequest(req, beacon);
@@ -23,10 +26,6 @@ router.post('/visit', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-/**
- * GET /api/bot-stats  (public, for the small footer badge)
- * Returns % of clicks flagged as bots in the last 24h.
- */
 router.get('/bot-stats', async (req, res, next) => {
   try {
     const db = await getDb();
