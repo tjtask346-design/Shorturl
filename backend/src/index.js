@@ -14,6 +14,7 @@ import authRoutes from './routes/auth.js';
 import linksRoutes from './routes/links.js';
 import userRoutes from './routes/user.js';
 import aliasRoutes from './routes/alias.js';
+import verifyRoutes from './routes/verify.js';
 import transferRoutes from './routes/transfer.js';
 import redirectRoutes from './routes/redirect.js';
 
@@ -94,6 +95,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/links', linksRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/aliases', aliasRoutes);
+app.use('/api', verifyRoutes);
 app.use('/api/transfers', transferRoutes);
 app.use('/', redirectRoutes);
 

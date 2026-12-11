@@ -66,6 +66,7 @@ export const config = {
   allowedOrigins: (process.env.ALLOWED_ORIGINS || 'https://shortlinx.cc.cd,https://www.shortlinx.cc.cd,http://localhost:3000')
     .split(',').map(s => s.trim()).filter(Boolean),
   isProd: process.env.NODE_ENV === 'production',
+  botMode: process.env.BOT_MODE || 'ignore', // 'log' | 'ignore' | 'block'
   googleCreds,
 };
 
